@@ -1,69 +1,362 @@
-import Image from "next/image";
+import Link from "next/link";
+import { Suspense } from "react";
+import { ArrowLeft, Flame, Radio, Sparkles } from "lucide-react";
+import { NewsCard } from "@/components/NewsCard";
+import { RelativeTime } from "@/components/RelativeTime";
+import { SectionHeader } from "@/components/SectionHeader";
+import { CATEGORY_MAP } from "@/lib/categories";
+import { getAggregatedNews } from "@/lib/news-aggregator";
+import type { NewsArticle } from "@/lib/news-types";
 
-export default function Home() {
+function pickHeroArticle(articles: NewsArticle[]): NewsArticle | undefined {
+  return articles.find((a) => Boolean(a.imageUrl)) ?? articles[0];
+}
+
+async function HomeContent() {
+  const payload = await getAggregatedNews();
+  const { byCategory, breaking, articles, sources, fetchedAt } = payload;
+
+  const hero = pickHeroArticle(articles);
+  const secondaryHero = articles
+    .filter((a) => a.id !== hero?.id)
+    .slice(0, 2);
+
+  const urgentSidebar = breaking
+    .filter((a) => a.id !== hero?.id)
+    .slice(0, 6);
+
+  const activeSourceCount = sources.filter((s) => s.status === "ok").length;
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+    <div className="mx-auto max-w-7xl px-4 py-6 sm:py-8 space-y-12">
+      {/* Live Aggregator Status Ribbon */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E4E7EC] bg-white px-4 py-3 shadow-xs">
+        <div className="flex items-center gap-2.5 text-xs sm:text-sm">
+          <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#D90404]/10 text-[#D90404]">
+            <Radio className="h-4 w-4" aria-hidden="true" />
+          </span>
+          <p className="font-bold text-[#111827]">
+            استيراد إخباري تلقائي من{" "}
+            <span className="text-[#D90404] font-black">
+              {activeSourceCount} مصدراً مصرياً وعربياً
+            </span>{" "}
+            <span className="hidden sm:inline text-[#525D6D] font-medium">
+              • تم رصد {payload.totalFetched} خبراً محدثاً
+            </span>
           </p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+
+        <Link
+          href="/sources"
+          className="inline-flex items-center gap-1.5 rounded-full bg-[#0B111A] px-3.5 py-1.5 text-xs font-extrabold text-white hover:bg-[#D90404] transition-colors"
+        >
+          <span>إدارة المصادر التلقائية</span>
+          <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+        </Link>
+      </div>
+
+      {/* HERO + BREAKING PANEL */}
+      <section aria-label="الخبر الرئيسي والأخبار العاجلة">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+          {/* Primary Hero + 2 Featured */}
+          <div className="lg:col-span-8 space-y-5">
+            {hero && (
+              <NewsCard
+                article={hero}
+                variant="hero"
+                priority
+                referenceNowIso={fetchedAt}
+              />
+            )}
+
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+              {secondaryHero.map((article) => (
+                <NewsCard
+                  key={article.id}
+                  article={article}
+                  variant="standard"
+                  referenceNowIso={fetchedAt}
+                />
+              ))}
+            </div>
+          </div>
+
+          {/* Breaking News Live Feed Column */}
+          <aside className="lg:col-span-4 flex flex-col rounded-2xl bg-[#0B111A] text-white border border-white/10 shadow-md overflow-hidden">
+            <div className="flex items-center justify-between bg-[#D90404] px-5 py-3.5">
+              <div className="flex items-center gap-2">
+                <Flame className="h-4 w-4 fill-current" aria-hidden="true" />
+                <h2 className="text-base font-black">أخبار عاجلة ومباشرة</h2>
+              </div>
+              <Link
+                href="/category/breaking"
+                className="text-xs font-extrabold text-white/95 hover:underline"
+              >
+                الكل
+              </Link>
+            </div>
+
+            <div className="divide-y divide-white/10 px-5 py-2 flex-1">
+              {urgentSidebar.map((item, idx) => (
+                <article key={item.id} className="py-3.5 group">
+                  <div className="flex items-center justify-between gap-2 text-[11px] mb-1.5">
+                    <span className="inline-flex items-center gap-1.5 font-extrabold text-[#ff7070]">
+                      <span className="inline-flex h-4 w-4 items-center justify-center rounded bg-[#D90404]/25 text-[10px] text-white">
+                        {idx + 1}
+                      </span>
+                      <span>{CATEGORY_MAP[item.category]?.name}</span>
+                    </span>
+                    <span className="text-white/55">
+                      <RelativeTime
+                        isoDate={item.publishedAt}
+                        fallbackNowIso={fetchedAt}
+                      />
+                    </span>
+                  </div>
+                  <h3 className="text-sm font-bold leading-snug text-white/95 group-hover:text-[#ff7070] transition-colors line-clamp-2">
+                    <Link href={`/article/${item.id}`}>{item.title}</Link>
+                  </h3>
+                  <p className="mt-1 text-[11px] text-white/50">
+                    {item.sourceName}
+                  </p>
+                </article>
+              ))}
+            </div>
+
+            <div className="border-t border-white/10 bg-black/30 p-4">
+              <Link
+                href="/category/breaking"
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-white/10 py-2.5 text-xs font-extrabold text-white hover:bg-[#D90404] transition-colors"
+              >
+                <span>متابعة كل الأخبار العاجلة</span>
+                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </div>
+          </aside>
         </div>
-      </main>
+      </section>
+
+      {/* POLITICS & ECONOMY */}
+      <section aria-label="السياسة والاقتصاد" className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+        <div className="lg:col-span-8">
+          <SectionHeader
+            title="سياسة وشؤون مصر"
+            href="/category/politics"
+            accent="red"
+            subtitle="متابعة القرارات الرسمية والحكومة والبرلمان والدبلوماسية المصرية"
+          />
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+            {byCategory.politics.slice(0, 4).map((article) => (
+              <NewsCard
+                key={article.id}
+                article={article}
+                variant="standard"
+                referenceNowIso={fetchedAt}
+              />
+            ))}
+          </div>
+        </div>
+
+        <div className="lg:col-span-4">
+          <SectionHeader
+            title="اقتصاد وأسواق"
+            href="/category/economy"
+            accent="black"
+            subtitle="الذهب والدولار والبورصة والمشروعات"
+          />
+          <div className="rounded-2xl border border-[#E4E7EC] bg-white p-4 shadow-xs">
+            {byCategory.economy.slice(0, 6).map((article) => (
+              <NewsCard
+                key={article.id}
+                article={article}
+                variant="compact"
+                referenceNowIso={fetchedAt}
+              />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* DARK EDITORIAL SPOTLIGHT: SPORTS & ACCIDENTS */}
+      <section
+        aria-label="الرياضة والحوادث"
+        className="rounded-3xl bg-[#0B111A] px-5 py-8 sm:px-8 text-white shadow-lg border-t-4 border-[#D90404]"
+      >
+        <div className="space-y-10">
+          <div>
+            <SectionHeader
+              title="رياضة مصرية وعالمية"
+              href="/category/sports"
+              accent="red"
+              subtitle="الأهلي والزمالك ومنتخب مصر والدوريات العالمية"
+              darkSurface
+            />
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {byCategory.sports.slice(0, 4).map((article) => (
+                <NewsCard
+                  key={article.id}
+                  article={article}
+                  variant="dark"
+                  referenceNowIso={fetchedAt}
+                />
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <SectionHeader
+              title="حوادث وقضايا"
+              href="/category/accidents"
+              accent="red"
+              subtitle="تحقيقات النيابة العامة والجهود الأمنية وأحكام القضاء"
+              darkSurface
+            />
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {byCategory.accidents.slice(0, 4).map((article) => (
+                <NewsCard
+                  key={article.id}
+                  article={article}
+                  variant="dark"
+                  referenceNowIso={fetchedAt}
+                />
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* TECH & EDUCATION */}
+      <section aria-label="التكنولوجيا والتعليم" className="grid grid-cols-1 gap-8 lg:grid-cols-2">
+        <div>
+          <SectionHeader
+            title="تكنولوجيا واتصالات"
+            href="/category/tech"
+            accent="black"
+            subtitle="التحول الرقمي والذكاء الاصطناعي والهواتف"
+          />
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+            {byCategory.tech.slice(0, 4).map((article) => (
+              <NewsCard
+                key={article.id}
+                article={article}
+                variant="standard"
+                referenceNowIso={fetchedAt}
+              />
+            ))}
+          </div>
+        </div>
+
+        <div>
+          <SectionHeader
+            title="تعليم وجامعات"
+            href="/category/education"
+            accent="red"
+            subtitle="التربية والتعليم والثانوية العامة والجامعات المصرية"
+          />
+          <div className="rounded-2xl border border-[#E4E7EC] bg-white p-4 shadow-xs">
+            {byCategory.education.slice(0, 5).map((article) => (
+              <NewsCard
+                key={article.id}
+                article={article}
+                variant="compact"
+                referenceNowIso={fetchedAt}
+              />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ARTS & VARIETY */}
+      <section aria-label="الفن والمنوعات" className="space-y-10">
+        <div>
+          <SectionHeader
+            title="فن وثقافة"
+            href="/category/arts"
+            accent="red"
+            subtitle="السينما والدراما المصرية والمهرجانات والحفلات"
+          />
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {byCategory.arts.slice(0, 4).map((article) => (
+              <NewsCard
+                key={article.id}
+                article={article}
+                variant="standard"
+                referenceNowIso={fetchedAt}
+              />
+            ))}
+          </div>
+        </div>
+
+        <div>
+          <SectionHeader
+            title="منوعات ومجتمع"
+            href="/category/variety"
+            accent="black"
+            subtitle="الصحة والطقس والسياحة واللايف ستايل"
+          />
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {byCategory.variety.slice(0, 4).map((article) => (
+              <NewsCard
+                key={article.id}
+                article={article}
+                variant="standard"
+                referenceNowIso={fetchedAt}
+              />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Editorial Footer Banner */}
+      <section className="rounded-2xl border border-[#E4E7EC] bg-white p-6 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-6 shadow-xs">
+        <div className="space-y-2 text-center md:text-right">
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-[#D90404]/10 px-3 py-1 text-xs font-black text-[#D90404]">
+            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>منصة مصريتو نيوز الإخبارية</span>
+          </div>
+          <h2 className="text-xl sm:text-2xl font-black text-[#0B111A]">
+            تغطية مصرية شاملة تتجدد تلقائياً على مدار الساعة
+          </h2>
+          <p className="text-sm text-[#525D6D] max-w-2xl">
+            يعتمد موقع مصريتو نيوز على إضافة استيراد تلقائي ذكية تجمع أبرز
+            الأخبار من الصحف والمصادر المصرية الموثوقة وتصنفها فورياً دون تأخير.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-3 shrink-0">
+          <Link
+            href="/sources"
+            className="rounded-xl bg-[#D90404] px-5 py-3 text-sm font-extrabold text-white hover:bg-[#A60303] transition-colors"
+          >
+            استعراض مصادر RSS
+          </Link>
+          <Link
+            href="/about"
+            className="rounded-xl border border-[#0B111A] px-5 py-3 text-sm font-extrabold text-[#0B111A] hover:bg-[#0B111A] hover:text-white transition-colors"
+          >
+            هيئة التحرير
+          </Link>
+        </div>
+      </section>
     </div>
+  );
+}
+
+export default function HomePage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="mx-auto max-w-7xl px-4 py-10 space-y-6">
+          <div className="h-96 rounded-2xl bg-[#E4E7EC] animate-pulse" />
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
+            <div className="h-64 rounded-2xl bg-[#E4E7EC] animate-pulse" />
+            <div className="h-64 rounded-2xl bg-[#E4E7EC] animate-pulse" />
+            <div className="h-64 rounded-2xl bg-[#E4E7EC] animate-pulse" />
+          </div>
+        </div>
+      }
+    >
+      <HomeContent />
+    </Suspense>
   );
 }

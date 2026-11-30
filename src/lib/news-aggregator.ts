@@ -1,0 +1,429 @@
+import crypto from "node:crypto";
+import Parser from "rss-parser";
+import { cacheLife, cacheTag } from "next/cache";
+import { CATEGORIES, type CategorySlug } from "./categories";
+import { parseNewsDate } from "./dates";
+import { FALLBACK_NEWS } from "./fallback-news";
+import type {
+  AggregatedNewsPayload,
+  NewsArticle,
+  SourceStatus,
+} from "./news-types";
+import { RSS_SOURCES, type RssSourceConfig } from "./rss-sources";
+
+type CustomFeedItem = {
+  title?: string;
+  link?: string;
+  guid?: string;
+  pubDate?: string;
+  isoDate?: string;
+  content?: string;
+  contentSnippet?: string;
+  description?: string;
+  enclosure?: { url?: string; type?: string };
+  mediaContent?: { $?: { url?: string } } | Array<{ $?: { url?: string } }>;
+  mediaThumbnail?: { $?: { url?: string } };
+  source?: string | { _?: string; $?: { url?: string } };
+};
+
+const parser = new Parser<Record<string, unknown>, CustomFeedItem>({
+  customFields: {
+    item: [
+      ["media:content", "mediaContent"],
+      ["media:thumbnail", "mediaThumbnail"],
+      ["description", "description"],
+      ["source", "source"],
+    ],
+  },
+});
+
+const globalForCache = globalThis as typeof globalThis & {
+  __masritoLastGoodPayload?: AggregatedNewsPayload;
+};
+
+function decodeHtmlEntities(input: string): string {
+  return input
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">")
+    .replace(/&#(\d+);/g, (_, code) => {
+      const n = Number(code);
+      return Number.isFinite(n) ? String.fromCodePoint(n) : "";
+    });
+}
+
+function stripHtmlAndBoilerplate(rawHtml: string | undefined, title: string): string {
+  if (!rawHtml) return "";
+  let text = rawHtml
+    .replace(/<script[\s\S]*?<\/script>/gi, " ")
+    .replace(/<style[\s\S]*?<\/style>/gi, " ")
+    .replace(/<a\b[^>]*>[\s\S]*?<\/a>/gi, " ")
+    .replace(/<br\s*\/?>/gi, " ")
+    .replace(/<[^>]+>/g, " ");
+
+  text = decodeHtmlEntities(text)
+    .replace(/المصدر\s*:\s*[^\n]+/gi, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  if (title && text.startsWith(title)) {
+    text = text.slice(title.length).trim();
+  }
+  // Remove leading punctuation leftovers
+  text = text.replace(/^[-–—:،.\s]+/, "").trim();
+  if (text.length > 260) {
+    text = text.slice(0, 257).trimEnd() + "...";
+  }
+  return text;
+}
+
+function extractImageUrl(item: CustomFeedItem): string | null {
+  if (item.enclosure?.url && isValidHttpImage(item.enclosure.url)) {
+    return upgradeToHttps(item.enclosure.url);
+  }
+  if (Array.isArray(item.mediaContent)) {
+    const first = item.mediaContent.find((m) => m?.$?.url && isValidHttpImage(m.$.url));
+    if (first?.$?.url) return upgradeToHttps(first.$.url);
+  } else if (item.mediaContent?.$?.url && isValidHttpImage(item.mediaContent.$.url)) {
+    return upgradeToHttps(item.mediaContent.$.url);
+  }
+  if (item.mediaThumbnail?.$?.url && isValidHttpImage(item.mediaThumbnail.$.url)) {
+    return upgradeToHttps(item.mediaThumbnail.$.url);
+  }
+
+  const html = item.content || item.description || "";
+  const imgMatch = html.match(/<img[^>]+src=["']([^"']+)["']/i);
+  if (imgMatch?.[1] && isValidHttpImage(imgMatch[1])) {
+    return upgradeToHttps(imgMatch[1]);
+  }
+  return null;
+}
+
+function isValidHttpImage(url: string): boolean {
+  if (!/^https?:\/\//i.test(url)) return false;
+  if (/googleusercontent\.com\/.*favicon/i.test(url)) return false;
+  if (url.includes("1x1") || url.includes("pixel")) return false;
+  return true;
+}
+
+function upgradeToHttps(url: string): string {
+  return url.replace(/^http:\/\//i, "https://");
+}
+
+function extractSourceAndTitle(
+  rawTitle: string,
+  item: CustomFeedItem,
+  sourceConfig: RssSourceConfig
+): { title: string; sourceName: string; sourceDomain: string } {
+  let title = decodeHtmlEntities(rawTitle).replace(/\s+/g, " ").trim();
+  let sourceName = sourceConfig.name.split(" - ")[0].trim();
+  let sourceDomain = safeHostname(sourceConfig.url);
+
+  // Extract explicit <source> tag from Google News
+  if (typeof item.source === "string" && item.source.trim()) {
+    sourceName = item.source.trim();
+  } else if (item.source && typeof item.source === "object") {
+    if (item.source._) sourceName = item.source._.trim();
+    if (item.source.$?.url) sourceDomain = safeHostname(item.source.$.url);
+  }
+
+  // Strip trailing " - SourceName" typical of Google News
+  const dashIdx = title.lastIndexOf(" - ");
+  if (dashIdx > 18) {
+    const suffix = title.slice(dashIdx + 3).trim();
+    if (suffix.length >= 2 && suffix.length <= 45) {
+      if (sourceConfig.throttleGroup === "google" || !sourceName) {
+        sourceName = suffix;
+      }
+      title = title.slice(0, dashIdx).trim();
+    }
+  }
+
+  if (item.link && sourceConfig.throttleGroup !== "google") {
+    sourceDomain = safeHostname(item.link);
+  }
+
+  return { title, sourceName, sourceDomain };
+}
+
+function safeHostname(url: string): string {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return "masritonews.com";
+  }
+}
+
+function classifyArticle(
+  title: string,
+  summary: string,
+  defaultCategory: CategorySlug | "auto"
+): CategorySlug {
+  if (defaultCategory !== "auto") return defaultCategory;
+
+  const haystack = `${title} ${summary}`;
+  let bestSlug: CategorySlug = "politics";
+  let bestScore = 0;
+
+  for (const cat of CATEGORIES) {
+    if (cat.slug === "breaking") continue;
+    let score = 0;
+    for (const kw of cat.keywords) {
+      if (haystack.includes(kw)) {
+        score += kw.length > 4 ? 2 : 1;
+      }
+    }
+    if (score > bestScore) {
+      bestScore = score;
+      bestSlug = cat.slug;
+    }
+  }
+  return bestSlug;
+}
+
+function createStableId(link: string, title: string): string {
+  const hash = crypto
+    .createHash("sha256")
+    .update(`${link}|${title}`)
+    .digest("base64url")
+    .slice(0, 14);
+  return hash;
+}
+
+async function fetchSingleFeed(source: RssSourceConfig): Promise<{
+  items: NewsArticle[];
+  status: SourceStatus;
+}> {
+  const started = Date.now();
+  try {
+    const res = await fetch(source.url, {
+      headers: {
+        "User-Agent":
+          "Mozilla/5.0 (compatible; MasritoNewsBot/1.0; +https://masritonews.com)",
+        Accept: "application/rss+xml, application/xml, text/xml, */*",
+      },
+      signal: AbortSignal.timeout(7000),
+    });
+
+    if (!res.ok) {
+      throw new Error(`HTTP ${res.status}`);
+    }
+
+    const xml = await res.text();
+    const feed = await parser.parseString(xml);
+    const articles: NewsArticle[] = [];
+
+    for (const rawItem of (feed.items ?? []).slice(0, 28)) {
+      const rawTitle = rawItem.title?.trim();
+      const rawLink = rawItem.link?.trim();
+      if (!rawTitle || !rawLink) continue;
+
+      const { title, sourceName, sourceDomain } = extractSourceAndTitle(
+        rawTitle,
+        rawItem,
+        source
+      );
+      if (title.length < 10) continue;
+
+      const summary =
+        stripHtmlAndBoilerplate(
+          rawItem.description || rawItem.content || rawItem.contentSnippet,
+          title
+        ) || `تابع تفاصيل الخبر الكامل عبر ${sourceName} في تغطية مصريتو نيوز.`;
+
+      const category = classifyArticle(title, summary, source.defaultCategory);
+      const publishedDate = parseNewsDate(rawItem.isoDate || rawItem.pubDate);
+      const imageUrl = extractImageUrl(rawItem);
+
+      articles.push({
+        id: createStableId(rawLink, title),
+        title,
+        summary,
+        link: rawLink,
+        sourceName,
+        sourceDomain,
+        category,
+        imageUrl,
+        publishedAt: publishedDate.toISOString(),
+        isBreaking: category === "breaking" || title.includes("عاجل"),
+      });
+    }
+
+    return {
+      items: articles,
+      status: {
+        id: source.id,
+        name: source.name,
+        url: source.url,
+        defaultCategory: source.defaultCategory,
+        status: articles.length > 0 ? "ok" : "error",
+        itemCount: articles.length,
+        latencyMs: Date.now() - started,
+        errorMessage: articles.length === 0 ? "لم يتم العثور على عناصر" : undefined,
+      },
+    };
+  } catch (error) {
+    return {
+      items: [],
+      status: {
+        id: source.id,
+        name: source.name,
+        url: source.url,
+        defaultCategory: source.defaultCategory,
+        status: "error",
+        itemCount: 0,
+        latencyMs: Date.now() - started,
+        errorMessage: error instanceof Error ? error.message : "فشل الاتصال بالمصدر",
+      },
+    };
+  }
+}
+
+function normalizeTitleKey(title: string): string {
+  return title
+    .replace(/[^\u0600-\u06FFa-zA-Z0-9]/g, "")
+    .slice(0, 48);
+}
+
+async function runLiveAggregation(): Promise<AggregatedNewsPayload> {
+  const directSources = RSS_SOURCES.filter((s) => s.throttleGroup !== "google");
+  const googleSources = RSS_SOURCES.filter((s) => s.throttleGroup === "google");
+
+  // Fetch direct Egyptian RSS sources concurrently
+  const directResults = await Promise.all(directSources.map(fetchSingleFeed));
+
+  // Fetch Google News Egypt feeds with gentle 200ms spacing to prevent 429 rate-limits
+  const googleResults: Awaited<ReturnType<typeof fetchSingleFeed>>[] = [];
+  for (let i = 0; i < googleSources.length; i += 2) {
+    const batch = googleSources.slice(i, i + 2);
+    const batchResults = await Promise.all(batch.map(fetchSingleFeed));
+    googleResults.push(...batchResults);
+    if (i + 2 < googleSources.length) {
+      await new Promise((r) => setTimeout(r, 220));
+    }
+  }
+
+  const allResults = [...directResults, ...googleResults];
+  const statuses = allResults.map((r) => r.status);
+  const rawArticles = allResults.flatMap((r) => r.items);
+
+  // Deduplicate by normalized title or ID, preferring items with real images
+  const dedupedMap = new Map<string, NewsArticle>();
+  for (const article of rawArticles) {
+    const key = normalizeTitleKey(article.title);
+    const existing = dedupedMap.get(key);
+    if (!existing) {
+      dedupedMap.set(key, article);
+    } else if (!existing.imageUrl && article.imageUrl) {
+      dedupedMap.set(key, {
+        ...article,
+        category: existing.category,
+      });
+    }
+  }
+
+  let articles = Array.from(dedupedMap.values());
+  let usedFallback = false;
+
+  if (articles.length === 0) {
+    if (globalForCache.__masritoLastGoodPayload) {
+      return globalForCache.__masritoLastGoodPayload;
+    }
+    articles = FALLBACK_NEWS;
+    usedFallback = true;
+  }
+
+  // Sort: newest first; within close timeframe, prefer items with images for visual richness
+  articles.sort((a, b) => {
+    const timeDiff =
+      new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime();
+    if (Math.abs(timeDiff) > 45 * 60 * 1000) return timeDiff;
+    if (Boolean(a.imageUrl) !== Boolean(b.imageUrl)) {
+      return a.imageUrl ? -1 : 1;
+    }
+    return timeDiff;
+  });
+
+  const byCategory = Object.fromEntries(
+    CATEGORIES.map((c) => [c.slug, [] as NewsArticle[]])
+  ) as Record<CategorySlug, NewsArticle[]>;
+
+  for (const item of articles) {
+    byCategory[item.category].push(item);
+  }
+
+  // Ensure breaking section always has urgent items even if breaking feed had few results
+  if (byCategory.breaking.length < 6) {
+    const extras = articles
+      .filter((a) => a.category !== "breaking")
+      .slice(0, 10 - byCategory.breaking.length);
+    byCategory.breaking = [...byCategory.breaking, ...extras];
+  }
+
+  // Ensure every category has fallback coverage if a single feed temporarily dropped
+  for (const cat of CATEGORIES) {
+    if (byCategory[cat.slug].length === 0) {
+      byCategory[cat.slug] = FALLBACK_NEWS.filter((f) => f.category === cat.slug);
+    }
+  }
+
+  const breaking = byCategory.breaking.slice(0, 15);
+
+  const payload: AggregatedNewsPayload = {
+    articles,
+    byCategory,
+    breaking,
+    sources: statuses,
+    fetchedAt: new Date().toISOString(),
+    totalFetched: articles.length,
+    usedFallback,
+  };
+
+  if (!usedFallback) {
+    globalForCache.__masritoLastGoodPayload = payload;
+  }
+
+  return payload;
+}
+
+export async function getAggregatedNews(): Promise<AggregatedNewsPayload> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("news");
+  return runLiveAggregation();
+}
+
+export async function getArticleById(id: string): Promise<{
+  article: NewsArticle | null;
+  related: NewsArticle[];
+  payload: AggregatedNewsPayload;
+}> {
+  const payload = await getAggregatedNews();
+  const article = payload.articles.find((a) => a.id === id) ?? null;
+  const related = article
+    ? payload.byCategory[article.category]
+        .filter((a) => a.id !== article.id)
+        .slice(0, 6)
+    : [];
+  return { article, related, payload };
+}
+
+export async function searchNews(query: string): Promise<{
+  results: NewsArticle[];
+  payload: AggregatedNewsPayload;
+}> {
+  const payload = await getAggregatedNews();
+  const q = query.trim().toLowerCase();
+  if (!q) {
+    return { results: payload.articles.slice(0, 24), payload };
+  }
+  const tokens = q.split(/\s+/).filter(Boolean);
+  const results = payload.articles.filter((article) => {
+    const text = `${article.title} ${article.summary} ${article.sourceName}`.toLowerCase();
+    return tokens.every((t) => text.includes(t));
+  });
+  return { results, payload };
+}
