@@ -1,7 +1,28 @@
 import { neon, type NeonQueryFunction } from "@neondatabase/serverless";
 
+function resolveDatabaseUrl(): string | undefined {
+  const candidates = [
+    process.env.DATABASE_URL,
+    process.env.POSTGRES_URL,
+    process.env.STORAGE_DATABASE_URL,
+    process.env.STORAGE_POSTGRES_URL,
+    process.env.STORAGE_URL,
+  ];
+  for (const c of candidates) {
+    const trimmed = c?.trim();
+    if (trimmed) return trimmed;
+  }
+  const dynamicEntry = Object.entries(process.env).find(
+    ([key, val]) =>
+      val &&
+      val.trim().startsWith("postgres") &&
+      (key.endsWith("_DATABASE_URL") || key.endsWith("_POSTGRES_URL"))
+  );
+  return dynamicEntry?.[1]?.trim();
+}
+
 export function isDatabaseConfigured(): boolean {
-  return Boolean(process.env.DATABASE_URL?.trim());
+  return Boolean(resolveDatabaseUrl());
 }
 
 const globalForDb = globalThis as typeof globalThis & {
@@ -9,7 +30,7 @@ const globalForDb = globalThis as typeof globalThis & {
 };
 
 export function getSql(): NeonQueryFunction<false, false> {
-  const url = process.env.DATABASE_URL?.trim();
+  const url = resolveDatabaseUrl();
   if (!url) {
     throw new Error("DATABASE_URL is not configured");
   }

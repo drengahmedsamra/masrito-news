@@ -18,7 +18,11 @@ const SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 7; // 7 days
 function getSessionSecret(): string {
   const explicit = process.env.ADMIN_SESSION_SECRET?.trim();
   if (explicit) return explicit;
-  const dbUrl = process.env.DATABASE_URL?.trim() || "masrito-local-fallback";
+  const dbUrl =
+    process.env.DATABASE_URL?.trim() ||
+    process.env.POSTGRES_URL?.trim() ||
+    process.env.STORAGE_DATABASE_URL?.trim() ||
+    "masrito-local-fallback";
   return crypto
     .createHash("sha256")
     .update(`masrito-session-key:${dbUrl}`)
