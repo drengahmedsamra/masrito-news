@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Radio, Users } from "lucide-react";
+import { Radio, UserCheck, Users } from "lucide-react";
 import { CATEGORY_MAP } from "@/lib/categories";
 import { EDITORIAL_INFO } from "@/lib/editorial-config";
 import { getAggregatedNews } from "@/lib/news-aggregator";
@@ -22,34 +22,36 @@ export async function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 bg-white shadow-sm">
       {/* Top Masthead Bar (Black & Red Accent) */}
-      <div className="bg-[#0B111A] text-white border-b border-white/10">
-        <div className="mx-auto max-w-7xl px-4 py-2 flex flex-wrap items-center justify-between gap-2">
-          <CairoClock />
+      <div className="bg-[#0B111A] text-white border-b-2 border-[#D90404]">
+        <div className="mx-auto max-w-7xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-xs sm:text-sm">
+            <span className="inline-flex items-center gap-1.5 rounded-md bg-white/10 px-2.5 py-1">
+              <span className="text-white/70 font-semibold">
+                {EDITORIAL_INFO.chairmanTitle}:
+              </span>
+              <strong className="text-white font-black">
+                {EDITORIAL_INFO.chairmanName}
+              </strong>
+            </span>
 
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-white/85">
-              <span>
-                <span className="text-white/55">
-                  {EDITORIAL_INFO.chairmanTitle}:
-                </span>{" "}
-                <strong className="text-white font-extrabold">
-                  {EDITORIAL_INFO.chairmanName}
-                </strong>
+            <Link
+              href="/editor-in-chief"
+              className="inline-flex items-center gap-1.5 rounded-md bg-[#D90404] px-3 py-1 text-white hover:bg-[#A60303] transition-colors shadow-xs"
+            >
+              <UserCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span className="text-white/90 font-semibold">
+                {EDITORIAL_INFO.editorInChiefTitle}:
               </span>
-              <span className="text-[#D90404]" aria-hidden="true">
-                |
-              </span>
-              <span>
-                <span className="text-white/55">
-                  {EDITORIAL_INFO.editorInChiefTitle}:
-                </span>{" "}
-                <strong className="text-white font-extrabold">
-                  {EDITORIAL_INFO.editorInChiefName}
-                </strong>
-              </span>
-            </div>
+              <strong className="font-black">
+                {EDITORIAL_INFO.editorInChiefName}
+              </strong>
+            </Link>
+          </div>
 
-            <div className="hidden md:flex items-center gap-3 border-r border-white/15 pr-3">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <CairoClock />
+
+            <div className="hidden lg:flex items-center gap-3 border-r border-white/15 pr-3 text-xs">
               <Link
                 href="/sources"
                 className="inline-flex items-center gap-1 text-white/80 hover:text-white transition-colors"

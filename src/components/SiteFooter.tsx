@@ -42,9 +42,12 @@ export async function SiteFooter() {
                 <span className="text-white/60 text-xs">
                   {EDITORIAL_INFO.editorInChiefTitle}
                 </span>
-                <strong className="font-extrabold text-[#ff7070]">
+                <Link
+                  href="/editor-in-chief"
+                  className="font-extrabold text-[#ff7070] hover:underline"
+                >
                   {EDITORIAL_INFO.editorInChiefName}
-                </strong>
+                </Link>
               </div>
             </div>
           </div>
@@ -76,6 +79,14 @@ export async function SiteFooter() {
               <span>البوابة والمصادر</span>
             </h2>
             <ul className="space-y-2.5 text-sm">
+              <li>
+                <Link
+                  href="/editor-in-chief"
+                  className="text-white/75 hover:text-[#ff7070] transition-colors"
+                >
+                  صفحة رئيس التحرير: {EDITORIAL_INFO.editorInChiefName}
+                </Link>
+              </li>
               <li>
                 <Link
                   href="/sources"

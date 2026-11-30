@@ -7,7 +7,7 @@ import { EDITORIAL_INFO } from "@/lib/editorial-config";
 
 export const metadata: Metadata = {
   title: `هيئة التحرير ومن نحن | ${EDITORIAL_INFO.siteName}`,
-  description: `تعرف على بوابة ${EDITORIAL_INFO.siteName} وهيئة التحرير برئاسة الكاتب الصحفي مصطفى المنشاوي ورئيس مجلس الإدارة محمد البحيري.`,
+  description: `تعرف على بوابة ${EDITORIAL_INFO.siteName} وهيئة التحرير برئاسة ${EDITORIAL_INFO.editorInChiefName} ورئيس مجلس الإدارة ${EDITORIAL_INFO.chairmanName}.`,
 };
 
 export default function AboutPage() {
@@ -46,7 +46,10 @@ export default function AboutPage() {
             </h2>
           </div>
 
-          <div className="rounded-2xl border border-[#D90404]/50 bg-[#D90404]/15 p-5 space-y-1.5">
+          <Link
+            href="/editor-in-chief"
+            className="block rounded-2xl border border-[#D90404]/50 bg-[#D90404]/15 p-5 space-y-1.5 hover:bg-[#D90404]/25 transition-colors"
+          >
             <p className="text-xs font-bold text-[#ff8e8e] flex items-center gap-1.5">
               <Newspaper className="h-4 w-4" aria-hidden="true" />
               <span>{EDITORIAL_INFO.editorInChiefTitle}</span>
@@ -54,7 +57,10 @@ export default function AboutPage() {
             <h2 className="text-xl font-black text-white">
               {EDITORIAL_INFO.editorInChiefName}
             </h2>
-          </div>
+            <p className="text-xs font-bold text-white/80 pt-1">
+              عرض السيرة المهنية والخبرات ←
+            </p>
+          </Link>
         </div>
       </section>
 

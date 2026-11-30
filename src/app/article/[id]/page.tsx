@@ -181,9 +181,12 @@ async function ArticleView({
               <span className="text-white/65">
                 {EDITORIAL_INFO.editorInChiefTitle}:
               </span>{" "}
-              <strong className="font-black text-[#ff7070]">
+              <Link
+                href="/editor-in-chief"
+                className="font-black text-[#ff7070] hover:underline"
+              >
                 {EDITORIAL_INFO.editorInChiefName}
-              </strong>
+              </Link>
             </p>
           </div>
         </aside>

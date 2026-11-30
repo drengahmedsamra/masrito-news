@@ -176,6 +176,13 @@ export function NavBarClient() {
 
               <div className="mt-5 border-t border-white/10 pt-4 space-y-2">
                 <Link
+                  href="/editor-in-chief"
+                  onClick={closeDrawer}
+                  className="block rounded-xl bg-[#D90404]/20 border border-[#D90404]/40 px-4 py-2.5 text-xs font-extrabold text-white hover:bg-[#D90404]"
+                >
+                  رئيس التحرير: {EDITORIAL_INFO.editorInChiefName}
+                </Link>
+                <Link
                   href="/sources"
                   onClick={closeDrawer}
                   className="flex items-center gap-2 rounded-xl bg-white/5 px-4 py-2.5 text-xs font-bold text-white/90 hover:bg-white/10"

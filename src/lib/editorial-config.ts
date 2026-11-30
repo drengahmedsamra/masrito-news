@@ -7,7 +7,7 @@ export const EDITORIAL_INFO = {
   chairmanTitle: "رئيس مجلس الإدارة",
   chairmanName: "محمد البحيري",
   editorInChiefTitle: "رئيس التحرير",
-  editorInChiefName: "الكاتب الصحفي مصطفى المنشاوي",
+  editorInChiefName: "مصطفى المنشاوي",
   location: "القاهرة - جمهورية مصر العربية",
   email: "editorial@masritonews.com",
 } as const;
