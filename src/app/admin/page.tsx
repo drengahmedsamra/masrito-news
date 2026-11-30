@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { AdminDashboardClient } from "@/components/admin/AdminDashboardClient";
 import { getCurrentSessionUser } from "@/lib/auth";
@@ -16,6 +17,7 @@ export const metadata: Metadata = {
 };
 
 async function DashboardGate() {
+  await connection();
   if (!isDatabaseConfigured()) {
     redirect("/admin/login");
   }

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { AdminLoginClient } from "@/components/admin/AdminLoginClient";
 import { getCurrentSessionUser } from "@/lib/auth";
@@ -13,6 +14,7 @@ export const metadata: Metadata = {
 };
 
 async function LoginGate() {
+  await connection();
   const dbConfigured = isDatabaseConfigured();
   if (!dbConfigured) {
     return <AdminLoginClient dbConfigured={false} needsBootstrap={false} />;
