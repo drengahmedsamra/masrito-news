@@ -14,11 +14,15 @@ const cairo = Cairo({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://news.masrito.com"),
   title: {
     default: `${EDITORIAL_INFO.siteName} | بوابة إخبارية مصرية شاملة`,
     template: `%s | ${EDITORIAL_INFO.siteName}`,
   },
   description: EDITORIAL_INFO.description,
+  verification: process.env.GOOGLE_SITE_VERIFICATION
+    ? { google: process.env.GOOGLE_SITE_VERIFICATION }
+    : undefined,
   keywords: [
     "مصريتو نيوز",
     "أخبار مصر",
