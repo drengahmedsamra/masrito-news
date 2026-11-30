@@ -81,12 +81,26 @@ export async function getEnrichedArticleDetails(
       .map((m) => cleanText(m[1]))
       .filter(
         (p) =>
-          p.length > 55 &&
+          p.length > 50 &&
           !p.includes("جميع الحقوق محفوظة") &&
           !p.includes("ملفات تعريف الارتباط") &&
           !p.includes("اشترك")
       )
       .slice(0, 10);
+
+    if (pMatches.length === 0) {
+      const ogDescMatch =
+        html.match(
+          /<meta[^>]+property=["']og:description["'][^>]+content=["']([^"']+)["']/i
+        ) ||
+        html.match(
+          /<meta[^>]+name=["']description["'][^>]+content=["']([^"']+)["']/i
+        );
+      if (ogDescMatch?.[1]) {
+        const cleanedDesc = cleanText(ogDescMatch[1]);
+        if (cleanedDesc.length > 40) pMatches.push(cleanedDesc);
+      }
+    }
 
     return { imageUrl, paragraphs: pMatches };
   } catch {

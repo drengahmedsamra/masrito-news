@@ -64,6 +64,8 @@ function stripSourcePhrases(input: string): string {
     .replace(/المصدر\s*:\s*[^\n.،]+/gi, " ")
     .replace(/\s*(?:لـ|ل)?\s*اليوم السابع\s*[:\-–—]?\s*/g, " ")
     .replace(/\s*(?:لـ|ل)?\s*المصري اليوم\s*[:\-–—]?\s*/g, " ")
+    .replace(/\s*(?:لـ|ل)?\s*سكاي نيوز عربية\s*[:\-–—]?\s*/g, " ")
+    .replace(/\s*(?:لـ|ل)?\s*بي بي سي\s*[:\-–—]?\s*/g, " ")
     .replace(/\s+:\s+/g, ": ")
     .replace(/\s+/g, " ")
     .trim();
@@ -116,8 +118,13 @@ function extractImageUrl(item: CustomFeedItem): string | null {
 
 function isValidHttpImage(url: string): boolean {
   if (!/^https?:\/\//i.test(url)) return false;
-  if (/googleusercontent\.com\/.*favicon/i.test(url)) return false;
-  if (url.includes("1x1") || url.includes("pixel")) return false;
+  if (
+    /favicon|1x1|pixel|spacer|blank\.|no-image|default-thumb|placeholder/i.test(
+      url
+    )
+  ) {
+    return false;
+  }
   return true;
 }
 
@@ -142,19 +149,19 @@ function extractSourceAndTitle(
     if (item.source.$?.url) sourceDomain = safeHostname(item.source.$.url);
   }
 
-  // Strip trailing " - SourceName" typical of Google News
+  // Strip trailing " - SourceName" if present
   const dashIdx = title.lastIndexOf(" - ");
   if (dashIdx > 18) {
     const suffix = title.slice(dashIdx + 3).trim();
     if (suffix.length >= 2 && suffix.length <= 45) {
-      if (sourceConfig.throttleGroup === "google" || !sourceName) {
+      if (!sourceName) {
         sourceName = suffix;
       }
       title = title.slice(0, dashIdx).trim();
     }
   }
 
-  if (item.link && sourceConfig.throttleGroup !== "google") {
+  if (item.link) {
     sourceDomain = safeHostname(item.link);
   }
 
@@ -207,50 +214,68 @@ function createStableId(link: string, title: string): string {
   return hash;
 }
 
+async function fetchFeedTextWithRetry(url: string): Promise<string> {
+  let lastError: unknown;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const res = await fetch(url, {
+        headers: {
+          "User-Agent":
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+          Accept: "application/rss+xml, application/xml, text/xml, */*",
+        },
+        signal: AbortSignal.timeout(7000),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return await res.text();
+    } catch (err) {
+      lastError = err;
+      if (attempt === 0) {
+        await new Promise((r) => setTimeout(r, 300));
+      }
+    }
+  }
+  throw lastError;
+}
+
 async function fetchSingleFeed(source: RssSourceConfig): Promise<{
   items: NewsArticle[];
   status: SourceStatus;
 }> {
   const started = Date.now();
   try {
-    const res = await fetch(source.url, {
-      headers: {
-        "User-Agent":
-          "Mozilla/5.0 (compatible; MasritoNewsBot/1.0; +https://masritonews.com)",
-        Accept: "application/rss+xml, application/xml, text/xml, */*",
-      },
-      signal: AbortSignal.timeout(7000),
-    });
-
-    if (!res.ok) {
-      throw new Error(`HTTP ${res.status}`);
-    }
-
-    const xml = await res.text();
+    const xml = await fetchFeedTextWithRetry(source.url);
     const feed = await parser.parseString(xml);
     const articles: NewsArticle[] = [];
 
-    for (const rawItem of (feed.items ?? []).slice(0, 28)) {
+    for (const rawItem of (feed.items ?? []).slice(0, 30)) {
       const rawTitle = rawItem.title?.trim();
       const rawLink = rawItem.link?.trim();
       if (!rawTitle || !rawLink) continue;
+
+      // Skip Google News opaque redirect URLs that cannot open directly
+      if (rawLink.includes("news.google.com")) continue;
 
       const { title, sourceName, sourceDomain } = extractSourceAndTitle(
         rawTitle,
         rawItem,
         source
       );
-      if (title.length < 10) continue;
+      if (title.length < 12) continue;
 
-      const summary =
-        stripHtmlAndBoilerplate(
-          rawItem.description || rawItem.content || rawItem.contentSnippet,
-          title
-        ) || "تابع أحدث التفاصيل والمستجدات عبر مصريتو نيوز.";
+      const imageUrl = extractImageUrl(rawItem);
+      // Strict requirement: skip any RSS article without a real image
+      if (!imageUrl) continue;
+
+      const summary = stripHtmlAndBoilerplate(
+        rawItem.description || rawItem.content || rawItem.contentSnippet,
+        title
+      );
+      // Strict requirement: skip empty or outlet-name-only items
+      if (!summary || summary.length < 30) continue;
 
       const category = classifyArticle(title, summary, source.defaultCategory);
       const publishedDate = parseNewsDate(rawItem.isoDate || rawItem.pubDate);
-      const imageUrl = extractImageUrl(rawItem);
 
       articles.push({
         id: createStableId(rawLink, title),
@@ -303,24 +328,24 @@ function normalizeTitleKey(title: string): string {
 }
 
 async function runLiveAggregation(): Promise<AggregatedNewsPayload> {
-  const directSources = RSS_SOURCES.filter((s) => s.throttleGroup !== "google");
-  const googleSources = RSS_SOURCES.filter((s) => s.throttleGroup === "google");
+  const directSources = RSS_SOURCES.filter((s) => s.throttleGroup !== "youm7");
+  const youm7Sources = RSS_SOURCES.filter((s) => s.throttleGroup === "youm7");
 
-  // Fetch direct Egyptian RSS sources concurrently
+  // Fetch regional/international direct feeds concurrently
   const directResults = await Promise.all(directSources.map(fetchSingleFeed));
 
-  // Fetch Google News Egypt feeds with gentle 200ms spacing to prevent 429 rate-limits
-  const googleResults: Awaited<ReturnType<typeof fetchSingleFeed>>[] = [];
-  for (let i = 0; i < googleSources.length; i += 2) {
-    const batch = googleSources.slice(i, i + 2);
+  // Fetch Youm7 section feeds in small polite batches of 2 to avoid CDN connection drops
+  const youm7Results: Awaited<ReturnType<typeof fetchSingleFeed>>[] = [];
+  for (let i = 0; i < youm7Sources.length; i += 2) {
+    const batch = youm7Sources.slice(i, i + 2);
     const batchResults = await Promise.all(batch.map(fetchSingleFeed));
-    googleResults.push(...batchResults);
-    if (i + 2 < googleSources.length) {
-      await new Promise((r) => setTimeout(r, 220));
+    youm7Results.push(...batchResults);
+    if (i + 2 < youm7Sources.length) {
+      await new Promise((r) => setTimeout(r, 200));
     }
   }
 
-  const allResults = [...directResults, ...googleResults];
+  const allResults = [...youm7Results, ...directResults];
   const statuses = allResults.map((r) => r.status);
   const rawArticles = allResults.flatMap((r) => r.items);
 
@@ -410,10 +435,18 @@ async function runLiveAggregation(): Promise<AggregatedNewsPayload> {
     byCategory.breaking = [...byCategory.breaking, ...extras];
   }
 
-  // Ensure every category has fallback coverage if a single feed temporarily dropped
+  // Ensure every category has visual image-backed articles if a single feed returned few
   for (const cat of CATEGORIES) {
-    if (byCategory[cat.slug].length === 0) {
-      byCategory[cat.slug] = FALLBACK_NEWS.filter((f) => f.category === cat.slug);
+    if (byCategory[cat.slug].length < 4) {
+      const existingIds = new Set(byCategory[cat.slug].map((i) => i.id));
+      const extras = dedupedCombined
+        .filter((a) => !existingIds.has(a.id) && Boolean(a.imageUrl))
+        .slice(0, 4 - byCategory[cat.slug].length);
+      if (byCategory[cat.slug].length === 0 && extras.length === 0) {
+        byCategory[cat.slug] = FALLBACK_NEWS.filter((f) => f.category === cat.slug);
+      } else if (extras.length > 0 && byCategory[cat.slug].length === 0) {
+        byCategory[cat.slug] = extras;
+      }
     }
   }
 
