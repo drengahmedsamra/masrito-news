@@ -3,6 +3,10 @@ import Parser from "rss-parser";
 import { cacheLife, cacheTag } from "next/cache";
 import { CATEGORIES, type CategorySlug } from "./categories";
 import { parseNewsDate } from "./dates";
+import {
+  getEditorialArticleById,
+  listPublishedEditorialArticles,
+} from "./editorial-store";
 import { FALLBACK_NEWS } from "./fallback-news";
 import type {
   AggregatedNewsPayload,
@@ -346,7 +350,26 @@ async function runLiveAggregation(): Promise<AggregatedNewsPayload> {
     usedFallback = true;
   }
 
-  // Sort: newest first; within close timeframe, prefer items with images for visual richness
+  // Merge manually published editorial articles from Neon Postgres first
+  const editorialRows = await listPublishedEditorialArticles();
+  const editorialArticles: NewsArticle[] = editorialRows.map((row) => ({
+    id: row.id,
+    title: row.title,
+    summary: row.summary,
+    content: row.content,
+    link: `/article/${row.id}`,
+    sourceName: "مصريتو نيوز",
+    sourceDomain: "news.masrito.com",
+    category: row.category,
+    imageUrl: row.imageUrl,
+    publishedAt: row.publishedAt,
+    isBreaking: row.isBreaking || row.category === "breaking",
+    isFeatured: row.isFeatured,
+    isEditorial: true,
+    authorName: row.authorName,
+  }));
+
+  // Sort RSS articles: newest first; within close timeframe, prefer items with images
   articles.sort((a, b) => {
     const timeDiff =
       new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime();
@@ -357,18 +380,32 @@ async function runLiveAggregation(): Promise<AggregatedNewsPayload> {
     return timeDiff;
   });
 
+  // Put featured & newly published editorial articles ahead so editor publications lead immediately
+  const combinedArticles = [...editorialArticles, ...articles];
+  const dedupedCombined = Array.from(
+    new Map(combinedArticles.map((a) => [a.id, a])).values()
+  );
+
   const byCategory = Object.fromEntries(
     CATEGORIES.map((c) => [c.slug, [] as NewsArticle[]])
   ) as Record<CategorySlug, NewsArticle[]>;
 
-  for (const item of articles) {
-    byCategory[item.category].push(item);
+  for (const item of dedupedCombined) {
+    if (byCategory[item.category]) {
+      byCategory[item.category].push(item);
+    }
   }
 
-  // Ensure breaking section always has urgent items even if breaking feed had few results
+  // Ensure breaking section includes breaking-flagged items & editorial breaking news
+  const flaggedBreaking = dedupedCombined.filter(
+    (a) => a.isBreaking && a.category !== "breaking"
+  );
+  if (flaggedBreaking.length > 0) {
+    byCategory.breaking = [...flaggedBreaking, ...byCategory.breaking];
+  }
   if (byCategory.breaking.length < 6) {
-    const extras = articles
-      .filter((a) => a.category !== "breaking")
+    const extras = dedupedCombined
+      .filter((a) => a.category !== "breaking" && !a.isBreaking)
       .slice(0, 10 - byCategory.breaking.length);
     byCategory.breaking = [...byCategory.breaking, ...extras];
   }
@@ -383,12 +420,12 @@ async function runLiveAggregation(): Promise<AggregatedNewsPayload> {
   const breaking = byCategory.breaking.slice(0, 15);
 
   const payload: AggregatedNewsPayload = {
-    articles,
+    articles: dedupedCombined,
     byCategory,
     breaking,
     sources: statuses,
     fetchedAt: new Date().toISOString(),
-    totalFetched: articles.length,
+    totalFetched: dedupedCombined.length,
     usedFallback,
   };
 
@@ -412,7 +449,30 @@ export async function getArticleById(id: string): Promise<{
   payload: AggregatedNewsPayload;
 }> {
   const payload = await getAggregatedNews();
-  const article = payload.articles.find((a) => a.id === id) ?? null;
+  let article = payload.articles.find((a) => a.id === id) ?? null;
+
+  if (!article && id.startsWith("ed-")) {
+    const dbRow = await getEditorialArticleById(id);
+    if (dbRow && dbRow.status === "published") {
+      article = {
+        id: dbRow.id,
+        title: dbRow.title,
+        summary: dbRow.summary,
+        content: dbRow.content,
+        link: `/article/${dbRow.id}`,
+        sourceName: "مصريتو نيوز",
+        sourceDomain: "news.masrito.com",
+        category: dbRow.category,
+        imageUrl: dbRow.imageUrl,
+        publishedAt: dbRow.publishedAt,
+        isBreaking: dbRow.isBreaking,
+        isFeatured: dbRow.isFeatured,
+        isEditorial: true,
+        authorName: dbRow.authorName,
+      };
+    }
+  }
+
   const related = article
     ? payload.byCategory[article.category]
         .filter((a) => a.id !== article.id)

@@ -42,8 +42,18 @@ async function ArticleView({
     notFound();
   }
 
-  const enriched = await getEnrichedArticleDetails(article.link);
+  const enriched = article.isEditorial
+    ? { imageUrl: null, paragraphs: [] as string[] }
+    : await getEnrichedArticleDetails(article.link);
   const finalImage = article.imageUrl || enriched.imageUrl;
+  const editorialParagraphs = article.content
+    ? article.content
+        .split(/\n+/)
+        .map((p) => p.trim())
+        .filter(Boolean)
+    : [];
+  const bodyParagraphs =
+    editorialParagraphs.length > 0 ? editorialParagraphs : enriched.paragraphs;
   const category = CATEGORY_MAP[article.category];
 
   return (
@@ -79,6 +89,11 @@ async function ArticleView({
             >
               {category?.name}
             </Link>
+            {article.isEditorial && article.authorName && (
+              <span className="rounded-md bg-[#0B111A] px-3 py-1 text-xs font-bold text-white">
+                بقلم: {article.authorName}
+              </span>
+            )}
           </div>
 
           <h1 className="text-2xl sm:text-4xl font-black leading-snug text-[#0B111A]">
@@ -110,7 +125,7 @@ async function ArticleView({
               {article.summary}
             </p>
 
-            {enriched.paragraphs.map((paragraph, i) => (
+            {bodyParagraphs.map((paragraph, i) => (
               <p key={i}>{paragraph}</p>
             ))}
           </div>

@@ -4,6 +4,7 @@ export interface NewsArticle {
   id: string;
   title: string;
   summary: string;
+  content?: string;
   link: string;
   sourceName: string;
   sourceDomain: string;
@@ -11,6 +12,9 @@ export interface NewsArticle {
   imageUrl: string | null;
   publishedAt: string; // ISO string
   isBreaking?: boolean;
+  isFeatured?: boolean;
+  isEditorial?: boolean;
+  authorName?: string;
 }
 
 export interface SourceStatus {

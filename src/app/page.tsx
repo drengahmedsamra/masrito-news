@@ -11,7 +11,11 @@ import { getAggregatedNews } from "@/lib/news-aggregator";
 import type { NewsArticle } from "@/lib/news-types";
 
 function pickHeroArticle(articles: NewsArticle[]): NewsArticle | undefined {
-  return articles.find((a) => Boolean(a.imageUrl)) ?? articles[0];
+  return (
+    articles.find((a) => a.isFeatured) ??
+    articles.find((a) => Boolean(a.imageUrl)) ??
+    articles[0]
+  );
 }
 
 async function HomeContent() {

@@ -103,6 +103,14 @@ export async function SiteFooter() {
                   البحث المتقدم في الأخبار
                 </Link>
               </li>
+              <li>
+                <Link
+                  href="/admin"
+                  className="text-white/75 hover:text-[#ff7070] transition-colors"
+                >
+                  بوابة المحررين (لوحة التحكم)
+                </Link>
+              </li>
               <li className="pt-2 text-xs text-white/50">
                 {EDITORIAL_INFO.location}
               </li>
