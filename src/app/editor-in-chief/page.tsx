@@ -70,9 +70,30 @@ const COURSES = [
   },
 ];
 
+const EDITOR_JSON_LD = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: EDITORIAL_INFO.editorInChiefName,
+  jobTitle: EDITORIAL_INFO.editorInChiefTitle,
+  description:
+    "رئيس تحرير مصريتو نيوز ومسؤول ملف رئاسة الجمهورية بجريدة الشروق ورئيس تحرير برامج تلفزيونية.",
+  url: "https://news.masrito.com/editor-in-chief",
+  worksFor: {
+    "@type": "NewsMediaOrganization",
+    name: EDITORIAL_INFO.siteName,
+    url: "https://news.masrito.com",
+  },
+};
+
 export default function EditorInChiefPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:py-10 space-y-10">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(EDITOR_JSON_LD).replace(/</g, "\\u003c"),
+        }}
+      />
       {/* Breadcrumb */}
       <nav
         aria-label="مسار التصفح"

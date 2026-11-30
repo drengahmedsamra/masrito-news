@@ -5,7 +5,6 @@ import { Suspense } from "react";
 import { NewsCard } from "@/components/NewsCard";
 import { SectionHeader } from "@/components/SectionHeader";
 import { CATEGORIES, getCategoryBySlug } from "@/lib/categories";
-import { EDITORIAL_INFO } from "@/lib/editorial-config";
 import { getAggregatedNews } from "@/lib/news-aggregator";
 
 type CategoryPageProps = {
@@ -25,8 +24,11 @@ export async function generateMetadata({
     return { title: "القسم غير موجود" };
   }
   return {
-    title: `${category.name} | ${EDITORIAL_INFO.siteName}`,
+    title: category.name,
     description: category.description,
+    alternates: {
+      canonical: `https://news.masrito.com/category/${category.slug}`,
+    },
   };
 }
 

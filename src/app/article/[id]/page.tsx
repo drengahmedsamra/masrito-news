@@ -25,9 +25,23 @@ export async function generateMetadata({
   if (!article) {
     return { title: "الخبر غير موجود" };
   }
+  const url = `https://news.masrito.com/article/${article.id}`;
   return {
-    title: `${article.title} | ${EDITORIAL_INFO.siteName}`,
+    title: article.title,
     description: article.summary,
+    alternates: { canonical: url },
+    openGraph: {
+      title: article.title,
+      description: article.summary,
+      url,
+      type: "article",
+      publishedTime: article.publishedAt,
+      siteName: EDITORIAL_INFO.siteName,
+      locale: "ar_EG",
+      images: article.imageUrl
+        ? [{ url: article.imageUrl, alt: article.title }]
+        : [{ url: "/images/masrito-logo.jpg", alt: EDITORIAL_INFO.siteName }],
+    },
   };
 }
 
@@ -56,8 +70,40 @@ async function ArticleView({
     editorialParagraphs.length > 0 ? editorialParagraphs : enriched.paragraphs;
   const category = CATEGORY_MAP[article.category];
 
+  const articleJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "NewsArticle",
+    headline: article.title,
+    description: article.summary,
+    datePublished: article.publishedAt,
+    dateModified: article.publishedAt,
+    inLanguage: "ar-EG",
+    mainEntityOfPage: `https://news.masrito.com/article/${article.id}`,
+    image: finalImage
+      ? [finalImage]
+      : ["https://news.masrito.com/images/masrito-logo.jpg"],
+    author: {
+      "@type": "Person",
+      name: article.authorName || EDITORIAL_INFO.editorInChiefName,
+    },
+    publisher: {
+      "@type": "NewsMediaOrganization",
+      name: EDITORIAL_INFO.siteName,
+      logo: {
+        "@type": "ImageObject",
+        url: "https://news.masrito.com/images/masrito-logo.jpg",
+      },
+    },
+  };
+
   return (
     <div className="mx-auto max-w-7xl px-4 py-8">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(articleJsonLd).replace(/</g, "\\u003c"),
+        }}
+      />
       {/* Breadcrumb */}
       <nav
         aria-label="مسار التصفح"

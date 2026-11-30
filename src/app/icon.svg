@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="14" fill="#0B111A" />
+  <path d="M10 18 C24 8, 42 8, 54 18 C41 13, 25 13, 10 18 Z" fill="#D90404" />
+  <rect x="8" y="25" width="48" height="26" rx="7" fill="#D90404" />
+  <text
+    x="32"
+    y="44"
+    text-anchor="middle"
+    fill="#FFFFFF"
+    font-family="Arial, sans-serif"
+    font-size="22"
+    font-weight="900"
+  >
+    م
+  </text>
+</svg>
