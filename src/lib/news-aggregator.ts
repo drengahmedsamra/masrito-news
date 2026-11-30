@@ -471,7 +471,11 @@ async function runLiveAggregation(): Promise<AggregatedNewsPayload> {
 
 export async function getAggregatedNews(): Promise<AggregatedNewsPayload> {
   "use cache";
-  cacheLife("minutes");
+  cacheLife({
+    stale: 300,
+    revalidate: 1800,
+    expire: 14400,
+  });
   cacheTag("news");
   return runLiveAggregation();
 }
