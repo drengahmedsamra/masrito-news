@@ -72,11 +72,11 @@ export async function SiteFooter() {
             </ul>
           </div>
 
-          {/* Platform & Editorial Links */}
+          {/* Editorial Links */}
           <div className="md:col-span-3">
             <h2 className="text-sm font-black text-white mb-4 flex items-center gap-2">
               <span className="inline-block h-4 w-1 rounded-full bg-[#D90404]" />
-              <span>البوابة والمصادر</span>
+              <span>البوابة والتحرير</span>
             </h2>
             <ul className="space-y-2.5 text-sm">
               <li>
@@ -85,14 +85,6 @@ export async function SiteFooter() {
                   className="text-white/75 hover:text-[#ff7070] transition-colors"
                 >
                   صفحة رئيس التحرير: {EDITORIAL_INFO.editorInChiefName}
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/sources"
-                  className="text-white/75 hover:text-[#ff7070] transition-colors"
-                >
-                  إضافة استيراد الأخبار التلقائي (RSS)
                 </Link>
               </li>
               <li>
@@ -123,7 +115,7 @@ export async function SiteFooter() {
             © {new Date().getFullYear()} {EDITORIAL_INFO.siteName} — جميع الحقوق
             محفوظة.
           </p>
-          <p>استيراد إخباري تلقائي لحظي بدون قاعدة بيانات • أخبار مصر أولاً</p>
+          <p>{EDITORIAL_INFO.tagline}</p>
         </div>
       </div>
     </footer>

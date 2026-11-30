@@ -145,7 +145,7 @@ export default function EditorInChiefPage() {
 
       {/* Core Journalism & Strategic Experience */}
       <section className="grid grid-cols-1 gap-6 md:grid-cols-2">
-        <div className="rounded-2xl border border-[#E4E7EC] bg-white p-6 sm:p-7 shadow-xs space-y-4">
+        <div className="rounded-2xl border border-[#E4E7EC] bg-white p-6 sm:p-7 shadow-sm space-y-4">
           <div className="flex items-center gap-3">
             <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#D90404]/10 text-[#D90404]">
               <Briefcase className="h-5 w-5" aria-hidden="true" />
@@ -167,7 +167,7 @@ export default function EditorInChiefPage() {
           </p>
         </div>
 
-        <div className="rounded-2xl border border-[#E4E7EC] bg-white p-6 sm:p-7 shadow-xs space-y-4">
+        <div className="rounded-2xl border border-[#E4E7EC] bg-white p-6 sm:p-7 shadow-sm space-y-4">
           <div className="flex items-center gap-3">
             <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#0B111A] text-white">
               <Tv className="h-5 w-5 text-[#ff7070]" aria-hidden="true" />
@@ -267,7 +267,7 @@ export default function EditorInChiefPage() {
             return (
               <article
                 key={course.title}
-                className="rounded-2xl border border-[#E4E7EC] bg-white p-6 shadow-xs space-y-3 hover:border-[#D90404]/50 transition-colors"
+                className="rounded-2xl border border-[#E4E7EC] bg-white p-6 shadow-sm space-y-3 hover:border-[#D90404]/50 transition-colors"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="space-y-1">

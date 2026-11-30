@@ -3,19 +3,18 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { NewsCard } from "@/components/NewsCard";
-import { RefreshButton } from "@/components/RefreshButton";
 import { SectionHeader } from "@/components/SectionHeader";
 import { CATEGORIES, getCategoryBySlug } from "@/lib/categories";
 import { EDITORIAL_INFO } from "@/lib/editorial-config";
 import { getAggregatedNews } from "@/lib/news-aggregator";
 
-export function generateStaticParams() {
-  return CATEGORIES.map((c) => ({ slug: c.slug }));
-}
-
 type CategoryPageProps = {
   params: Promise<{ slug: string }>;
 };
+
+export function generateStaticParams() {
+  return CATEGORIES.map((c) => ({ slug: c.slug }));
+}
 
 export async function generateMetadata({
   params,
@@ -65,9 +64,8 @@ async function CategoryView({
 
         <div className="flex items-center gap-3 shrink-0">
           <span className="rounded-full border border-white/15 bg-white/10 px-3.5 py-1.5 text-xs font-bold">
-            {items.length} خبر مستورد
+            {items.length} خبر
           </span>
-          <RefreshButton />
         </div>
       </div>
 
@@ -96,7 +94,7 @@ async function CategoryView({
         </div>
 
         <aside className="lg:col-span-4 space-y-6">
-          <div className="rounded-2xl border border-[#E4E7EC] bg-white p-5 shadow-xs">
+          <div className="rounded-2xl border border-[#E4E7EC] bg-white p-5 shadow-sm">
             <SectionHeader title="عاجل الآن" href="/category/breaking" />
             <div>
               {payload.breaking.slice(0, 5).map((item) => (

@@ -8,7 +8,6 @@ import { Search, X, ArrowLeft } from "lucide-react";
 interface SearchPreviewItem {
   id: string;
   title: string;
-  sourceName: string;
   categoryName: string;
 }
 
@@ -46,7 +45,6 @@ export function SearchDialog({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
-  // Fallback for browsers lacking closedby="any"
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog || "closedBy" in HTMLDialogElement.prototype) return;
@@ -82,7 +80,7 @@ export function SearchDialog({
   const filtered = query.trim()
     ? previewItems
         .filter((item) =>
-          `${item.title} ${item.sourceName} ${item.categoryName}`
+          `${item.title} ${item.categoryName}`
             .toLowerCase()
             .includes(query.trim().toLowerCase())
         )
@@ -105,21 +103,18 @@ export function SearchDialog({
       <button
         type="button"
         onClick={openModal}
-        aria-label="فتح نافذة البحث في الأخبار"
-        className="inline-flex items-center gap-2 rounded-full border border-[#E4E7EC] bg-[#F6F7F9] px-3.5 py-2 text-xs font-bold text-[#111827] transition-colors hover:border-[#D90404] hover:bg-white cursor-pointer"
+        aria-label="بحث في الأخبار"
+        className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#E4E7EC] bg-[#F6F7F9] p-2 sm:px-3 sm:py-1.5 text-xs font-bold text-[#111827] transition-colors hover:border-[#D90404] hover:bg-white cursor-pointer"
       >
         <Search className="h-4 w-4 text-[#D90404]" aria-hidden="true" />
-        <span className="hidden sm:inline">ابحث في أخبار مصر...</span>
-        <kbd className="hidden lg:inline-block rounded bg-white px-1.5 py-0.5 text-[10px] font-semibold text-[#525D6D] border border-[#E4E7EC]">
-          Ctrl+K
-        </kbd>
+        <span className="hidden md:inline">بحث</span>
       </button>
 
       <dialog
         ref={dialogRef}
         closedby="any"
         aria-labelledby="search-dialog-title"
-        className="m-auto w-[min(92dvw,40rem)] rounded-2xl border border-[#E4E7EC] bg-white p-0 text-[#111827] shadow-2xl"
+        className="m-auto w-[92vw] max-w-[40rem] rounded-2xl border border-[#E4E7EC] bg-white p-0 text-[#111827] shadow-2xl"
       >
         <div className="border-b border-[#E4E7EC] bg-[#0B111A] px-5 py-4 text-white flex items-center justify-between rounded-t-2xl">
           <div className="flex items-center gap-2">
@@ -149,7 +144,7 @@ export function SearchDialog({
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="اكتب كلمة البحث: السيسي، الذهب، الأهلي، الثانوية..."
+              placeholder="اكتب كلمة البحث: السيسي، الذهب، الأهلي، التعليم..."
               autoFocus
               className="w-full bg-transparent text-sm font-medium text-[#111827] placeholder:text-[#525D6D] focus:outline-none"
             />

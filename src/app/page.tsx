@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { ArrowLeft, Flame, Radio, Sparkles } from "lucide-react";
+import { ArrowLeft, Flame, Sparkles } from "lucide-react";
 import { NewsCard } from "@/components/NewsCard";
 import { RelativeTime } from "@/components/RelativeTime";
 import { SectionHeader } from "@/components/SectionHeader";
 import { CATEGORY_MAP } from "@/lib/categories";
+import { EDITORIAL_INFO } from "@/lib/editorial-config";
 import { getAggregatedNews } from "@/lib/news-aggregator";
 import type { NewsArticle } from "@/lib/news-types";
 
@@ -14,7 +15,7 @@ function pickHeroArticle(articles: NewsArticle[]): NewsArticle | undefined {
 
 async function HomeContent() {
   const payload = await getAggregatedNews();
-  const { byCategory, breaking, articles, sources, fetchedAt } = payload;
+  const { byCategory, breaking, articles, fetchedAt } = payload;
 
   const hero = pickHeroArticle(articles);
   const secondaryHero = articles
@@ -25,36 +26,8 @@ async function HomeContent() {
     .filter((a) => a.id !== hero?.id)
     .slice(0, 6);
 
-  const activeSourceCount = sources.filter((s) => s.status === "ok").length;
-
   return (
     <div className="mx-auto max-w-7xl px-4 py-6 sm:py-8 space-y-12">
-      {/* Live Aggregator Status Ribbon */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E4E7EC] bg-white px-4 py-3 shadow-xs">
-        <div className="flex items-center gap-2.5 text-xs sm:text-sm">
-          <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#D90404]/10 text-[#D90404]">
-            <Radio className="h-4 w-4" aria-hidden="true" />
-          </span>
-          <p className="font-bold text-[#111827]">
-            استيراد إخباري تلقائي من{" "}
-            <span className="text-[#D90404] font-black">
-              {activeSourceCount} مصدراً مصرياً وعربياً
-            </span>{" "}
-            <span className="hidden sm:inline text-[#525D6D] font-medium">
-              • تم رصد {payload.totalFetched} خبراً محدثاً
-            </span>
-          </p>
-        </div>
-
-        <Link
-          href="/sources"
-          className="inline-flex items-center gap-1.5 rounded-full bg-[#0B111A] px-3.5 py-1.5 text-xs font-extrabold text-white hover:bg-[#D90404] transition-colors"
-        >
-          <span>إدارة المصادر التلقائية</span>
-          <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-        </Link>
-      </div>
-
       {/* HERO + BREAKING PANEL */}
       <section aria-label="الخبر الرئيسي والأخبار العاجلة">
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
@@ -116,9 +89,6 @@ async function HomeContent() {
                   <h3 className="text-sm font-bold leading-snug text-white/95 group-hover:text-[#ff7070] transition-colors line-clamp-2">
                     <Link href={`/article/${item.id}`}>{item.title}</Link>
                   </h3>
-                  <p className="mt-1 text-[11px] text-white/50">
-                    {item.sourceName}
-                  </p>
                 </article>
               ))}
             </div>
@@ -164,7 +134,7 @@ async function HomeContent() {
             accent="black"
             subtitle="الذهب والدولار والبورصة والمشروعات"
           />
-          <div className="rounded-2xl border border-[#E4E7EC] bg-white p-4 shadow-xs">
+          <div className="rounded-2xl border border-[#E4E7EC] bg-white p-4 shadow-sm">
             {byCategory.economy.slice(0, 6).map((article) => (
               <NewsCard
                 key={article.id}
@@ -253,7 +223,7 @@ async function HomeContent() {
             accent="red"
             subtitle="التربية والتعليم والثانوية العامة والجامعات المصرية"
           />
-          <div className="rounded-2xl border border-[#E4E7EC] bg-white p-4 shadow-xs">
+          <div className="rounded-2xl border border-[#E4E7EC] bg-white p-4 shadow-sm">
             {byCategory.education.slice(0, 5).map((article) => (
               <NewsCard
                 key={article.id}
@@ -307,28 +277,28 @@ async function HomeContent() {
         </div>
       </section>
 
-      {/* Editorial Footer Banner */}
-      <section className="rounded-2xl border border-[#E4E7EC] bg-white p-6 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-6 shadow-xs">
+      {/* Editorial Banner */}
+      <section className="rounded-2xl border border-[#E4E7EC] bg-white p-6 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-6 shadow-sm">
         <div className="space-y-2 text-center md:text-right">
           <div className="inline-flex items-center gap-1.5 rounded-full bg-[#D90404]/10 px-3 py-1 text-xs font-black text-[#D90404]">
             <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>منصة مصريتو نيوز الإخبارية</span>
+            <span>بوابة {EDITORIAL_INFO.siteName} الإخبارية</span>
           </div>
           <h2 className="text-xl sm:text-2xl font-black text-[#0B111A]">
-            تغطية مصرية شاملة تتجدد تلقائياً على مدار الساعة
+            {EDITORIAL_INFO.tagline}
           </h2>
           <p className="text-sm text-[#525D6D] max-w-2xl">
-            يعتمد موقع مصريتو نيوز على إضافة استيراد تلقائي ذكية تجمع أبرز
-            الأخبار من الصحف والمصادر المصرية الموثوقة وتصنفها فورياً دون تأخير.
+            تغطية صحفية متواصلة لأهم الأحداث في مصر والعالم على مدار الساعة
+            تحت إشراف رئيس التحرير {EDITORIAL_INFO.editorInChiefName}.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3 shrink-0">
           <Link
-            href="/sources"
+            href="/editor-in-chief"
             className="rounded-xl bg-[#D90404] px-5 py-3 text-sm font-extrabold text-white hover:bg-[#A60303] transition-colors"
           >
-            استعراض مصادر RSS
+            صفحة رئيس التحرير
           </Link>
           <Link
             href="/about"

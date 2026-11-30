@@ -7,7 +7,7 @@ export function BreakingTicker({ items }: { items: NewsArticle[] }) {
 
   return (
     <div className="bg-[#0B111A] text-white border-b-2 border-[#D90404]">
-      <div className="mx-auto max-w-7xl px-4 flex items-center h-10 overflow-hidden">
+      <div className="mx-auto max-w-7xl px-3 sm:px-4 flex items-center h-9 overflow-hidden">
         <Link
           href="/category/breaking"
           className="shrink-0 inline-flex items-center gap-2 bg-[#D90404] px-3.5 h-full text-xs font-black tracking-wide text-white hover:bg-[#A60303] transition-colors"

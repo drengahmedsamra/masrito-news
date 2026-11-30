@@ -22,7 +22,7 @@ export function NewsCard({
 
   if (variant === "hero") {
     return (
-      <article className="group relative overflow-hidden rounded-2xl bg-[#0B111A] shadow-md min-h-[340px] sm:min-h-[440px] flex flex-col justify-end">
+      <article className="group relative overflow-hidden rounded-2xl bg-[#0B111A] shadow-md min-h-[320px] sm:min-h-[420px] flex flex-col justify-end">
         <Link href={href} className="absolute inset-0">
           <NewsImage
             src={article.imageUrl}
@@ -45,9 +45,6 @@ export function NewsCard({
               )}
               <span>{category?.name}</span>
             </Link>
-            <span className="rounded-md bg-white/15 backdrop-blur-sm px-2.5 py-1 text-[11px] font-bold text-white/95">
-              {article.sourceName}
-            </span>
           </div>
 
           <h1 className="text-xl sm:text-3xl font-black leading-snug text-white group-hover:text-[#ffd6d6] transition-colors">
@@ -93,8 +90,6 @@ export function NewsCard({
             >
               {category?.name}
             </Link>
-            <span className="text-[#98A2B3]">•</span>
-            <span className="text-[#525D6D] truncate">{article.sourceName}</span>
           </div>
           <h3 className="text-sm font-extrabold leading-snug text-[#111827] group-hover:text-[#D90404] transition-colors line-clamp-2">
             <Link href={href}>{article.title}</Link>
@@ -137,10 +132,7 @@ export function NewsCard({
               {article.summary}
             </p>
           </div>
-          <div className="flex items-center justify-between gap-2 pt-2 border-t border-white/10 text-[11px] text-white/60">
-            <span className="font-bold text-white/80 truncate">
-              {article.sourceName}
-            </span>
+          <div className="pt-2 border-t border-white/10 text-[11px] text-white/60">
             <RelativeTime
               isoDate={article.publishedAt}
               fallbackNowIso={referenceNowIso}
@@ -153,7 +145,7 @@ export function NewsCard({
 
   // Standard card
   return (
-    <article className="group flex flex-col overflow-hidden rounded-2xl border border-[#E4E7EC] bg-white shadow-[0_1px_2px_rgba(11,17,26,0.04)] transition-all hover:-translate-y-0.5 hover:border-[#D90404]/40 hover:shadow-md">
+    <article className="group flex flex-col overflow-hidden rounded-2xl border border-[#E4E7EC] bg-white shadow-sm transition-all hover:-translate-y-0.5 hover:border-[#D90404]/40 hover:shadow-md">
       <Link
         href={href}
         className="relative aspect-[16/10] w-full overflow-hidden bg-[#111827]"
@@ -186,10 +178,7 @@ export function NewsCard({
           </p>
         </div>
 
-        <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-[#F0F2F5] text-[11px] text-[#525D6D]">
-          <span className="font-bold text-[#0B111A] truncate">
-            {article.sourceName}
-          </span>
+        <div className="pt-2.5 border-t border-[#F0F2F5] text-[11px] text-[#525D6D]">
           <RelativeTime
             isoDate={article.publishedAt}
             fallbackNowIso={referenceNowIso}

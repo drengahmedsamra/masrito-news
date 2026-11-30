@@ -61,7 +61,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </a>
         <Suspense
           fallback={
-            <div className="h-36 w-full bg-[#0B111A] border-b-4 border-[#D90404]" />
+            <div className="h-32 w-full bg-[#0B111A] border-b-4 border-[#D90404]" />
           }
         >
           <SiteHeader />

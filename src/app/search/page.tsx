@@ -9,7 +9,7 @@ import { searchNews } from "@/lib/news-aggregator";
 
 export const metadata: Metadata = {
   title: `البحث في الأخبار | ${EDITORIAL_INFO.siteName}`,
-  description: "ابحث في أحدث أخبار مصر المستوردة لحظياً عبر مصريتو نيوز.",
+  description: "ابحث في أحدث أخبار مصر عبر مصريتو نيوز.",
 };
 
 async function SearchResults({
@@ -32,11 +32,10 @@ async function SearchResults({
       <div className="rounded-3xl bg-[#0B111A] p-6 sm:p-8 text-white border-b-4 border-[#D90404] space-y-5">
         <div className="space-y-1">
           <h1 className="text-2xl sm:text-3xl font-black">
-            البحث في أرشيف الأخبار اللحظي
+            البحث في أخبار مصريتو نيوز
           </h1>
           <p className="text-sm text-white/70">
-            ابحث في {payload.totalFetched} خبراً مستورداً من المصادر المصرية
-            والعربية
+            تغطية شاملة تضم {payload.totalFetched} خبراً محدثاً على مدار الساعة
           </p>
         </div>
 
@@ -112,7 +111,7 @@ async function SearchResults({
               &quot;: {filtered.length} خبر
             </>
           ) : (
-            <>أحدث الأخبار المستوردة ({filtered.length})</>
+            <>أحدث الأخبار ({filtered.length})</>
           )}
         </p>
       </div>

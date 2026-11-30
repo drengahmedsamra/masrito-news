@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X, Flame, Radio } from "lucide-react";
+import { Menu, X, Flame } from "lucide-react";
 import { CATEGORIES } from "@/lib/categories";
 import { EDITORIAL_INFO } from "@/lib/editorial-config";
 
@@ -51,68 +51,68 @@ export function NavBarClient() {
   const isHome = pathname === "/";
 
   return (
-    <div className="border-t border-[#E4E7EC] bg-white">
-      <div className="mx-auto max-w-7xl px-4 flex items-center justify-between gap-3">
-        <nav
-          aria-label="الأقسام الإخبارية الرئيسية"
-          className="flex items-center gap-1 overflow-x-auto no-scrollbar py-1"
+    <div className="flex-1 min-w-0 flex items-center justify-end lg:justify-center">
+      {/* Desktop single-line horizontal nav */}
+      <nav
+        aria-label="الأقسام الإخبارية الرئيسية"
+        className="hidden lg:flex items-center gap-0.5 overflow-x-auto no-scrollbar"
+      >
+        <Link
+          href="/"
+          aria-current={isHome ? "page" : undefined}
+          className={`shrink-0 px-2.5 py-2 text-xs xl:text-sm font-extrabold border-b-2 transition-colors ${
+            isHome
+              ? "border-[#D90404] text-[#D90404]"
+              : "border-transparent text-[#111827] hover:text-[#D90404]"
+          }`}
         >
-          <Link
-            href="/"
-            aria-current={isHome ? "page" : undefined}
-            className={`shrink-0 px-3.5 py-2.5 text-sm font-extrabold border-b-3 transition-colors ${
-              isHome
-                ? "border-[#D90404] text-[#D90404]"
-                : "border-transparent text-[#111827] hover:text-[#D90404]"
-            }`}
-          >
-            الرئيسية
-          </Link>
+          الرئيسية
+        </Link>
 
-          {CATEGORIES.map((cat) => {
-            const href = `/category/${cat.slug}`;
-            const active = pathname === href;
-            const isBreaking = cat.slug === "breaking";
+        {CATEGORIES.map((cat) => {
+          const href = `/category/${cat.slug}`;
+          const active = pathname === href;
+          const isBreaking = cat.slug === "breaking";
 
-            return (
-              <Link
-                key={cat.slug}
-                href={href}
-                aria-current={active ? "page" : undefined}
-                className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-2.5 text-sm font-bold border-b-3 transition-colors ${
-                  active
-                    ? "border-[#D90404] text-[#D90404]"
-                    : isBreaking
-                      ? "border-transparent text-[#D90404] hover:bg-[#D90404]/5 rounded-t-md"
-                      : "border-transparent text-[#111827] hover:text-[#D90404]"
-                }`}
-              >
-                {isBreaking && (
-                  <Flame className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
-                )}
-                <span>{cat.name}</span>
-              </Link>
-            );
-          })}
-        </nav>
+          return (
+            <Link
+              key={cat.slug}
+              href={href}
+              aria-current={active ? "page" : undefined}
+              className={`shrink-0 inline-flex items-center gap-1 px-2 py-2 text-xs xl:text-sm font-bold border-b-2 transition-colors ${
+                active
+                  ? "border-[#D90404] text-[#D90404]"
+                  : isBreaking
+                    ? "border-transparent text-[#D90404] hover:bg-[#D90404]/5 rounded"
+                    : "border-transparent text-[#111827] hover:text-[#D90404]"
+              }`}
+            >
+              {isBreaking && (
+                <Flame className="h-3 w-3 fill-current" aria-hidden="true" />
+              )}
+              <span>{cat.name}</span>
+            </Link>
+          );
+        })}
+      </nav>
 
-        <button
-          type="button"
-          onClick={openDrawer}
-          aria-label="فتح قائمة الأقسام"
-          className="lg:hidden shrink-0 inline-flex items-center gap-1.5 rounded-lg border border-[#E4E7EC] bg-[#F6F7F9] px-3 py-1.5 text-xs font-extrabold text-[#111827] hover:border-[#D90404] cursor-pointer"
-        >
-          <Menu className="h-4 w-4 text-[#D90404]" aria-hidden="true" />
-          <span>الأقسام</span>
-        </button>
-      </div>
+      {/* Mobile / Tablet compact menu trigger in same row */}
+      <button
+        type="button"
+        onClick={openDrawer}
+        aria-label="فتح قائمة الأقسام"
+        className="lg:hidden inline-flex items-center gap-1.5 rounded-full border border-[#E4E7EC] bg-[#F6F7F9] px-3 py-1.5 text-xs font-extrabold text-[#111827] hover:border-[#D90404] cursor-pointer"
+      >
+        <Menu className="h-4 w-4 text-[#D90404]" aria-hidden="true" />
+        <span>الأقسام</span>
+      </button>
 
       {/* Native modal drawer for mobile */}
       <dialog
         ref={drawerRef}
         closedby="any"
         aria-labelledby="mobile-drawer-title"
-        className="ms-auto my-0 h-dvh max-h-none w-[min(86dvw,22rem)] bg-[#0B111A] p-0 text-white shadow-2xl border-e border-white/10"
+        className="mr-auto ml-0 my-0 h-screen max-h-none w-[84vw] max-w-[21rem] bg-[#0B111A] p-0 text-white shadow-2xl border-l border-white/10"
       >
         <div className="flex h-full flex-col justify-between">
           <div>
@@ -181,14 +181,6 @@ export function NavBarClient() {
                   className="block rounded-xl bg-[#D90404]/20 border border-[#D90404]/40 px-4 py-2.5 text-xs font-extrabold text-white hover:bg-[#D90404]"
                 >
                   رئيس التحرير: {EDITORIAL_INFO.editorInChiefName}
-                </Link>
-                <Link
-                  href="/sources"
-                  onClick={closeDrawer}
-                  className="flex items-center gap-2 rounded-xl bg-white/5 px-4 py-2.5 text-xs font-bold text-white/90 hover:bg-white/10"
-                >
-                  <Radio className="h-4 w-4 text-[#D90404]" aria-hidden="true" />
-                  <span>مصادر الاستيراد التلقائي (RSS)</span>
                 </Link>
                 <Link
                   href="/about"

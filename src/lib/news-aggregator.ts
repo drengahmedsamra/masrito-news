@@ -232,7 +232,7 @@ async function fetchSingleFeed(source: RssSourceConfig): Promise<{
         stripHtmlAndBoilerplate(
           rawItem.description || rawItem.content || rawItem.contentSnippet,
           title
-        ) || `تابع تفاصيل الخبر الكامل عبر ${sourceName} في تغطية مصريتو نيوز.`;
+        ) || "تابع أحدث التفاصيل والمستجدات عبر مصريتو نيوز.";
 
       const category = classifyArticle(title, summary, source.defaultCategory);
       const publishedDate = parseNewsDate(rawItem.isoDate || rawItem.pubDate);

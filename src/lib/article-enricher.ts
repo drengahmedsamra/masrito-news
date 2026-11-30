@@ -78,12 +78,12 @@ export async function getEnrichedArticleDetails(
       .map((m) => cleanText(m[1]))
       .filter(
         (p) =>
-          p.length > 65 &&
+          p.length > 55 &&
           !p.includes("جميع الحقوق محفوظة") &&
           !p.includes("ملفات تعريف الارتباط") &&
           !p.includes("اشترك")
       )
-      .slice(0, 4);
+      .slice(0, 10);
 
     return { imageUrl, paragraphs: pMatches };
   } catch {

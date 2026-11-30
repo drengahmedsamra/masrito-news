@@ -1,4 +1,6 @@
-@import "tailwindcss";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
 :root {
   --masrito-red: #d90404;
@@ -11,33 +13,24 @@
   --masrito-border: #e4e7ec;
 }
 
-@theme inline {
-  --color-background: var(--masrito-paper);
-  --color-foreground: var(--masrito-ink);
-  --color-brand-red: var(--masrito-red);
-  --color-brand-black: var(--masrito-black);
-  --font-sans: var(--font-cairo), "Cairo", "Tajawal", Arial, sans-serif;
-}
-
 html {
   scroll-behavior: smooth;
   color-scheme: light;
 }
 
 body {
-  background-color: var(--masrito-paper);
-  color: var(--masrito-ink);
-  font-family: var(--font-cairo), "Cairo", "Tajawal", system-ui, sans-serif;
+  background-color: #f6f7f9;
+  color: #111827;
+  font-family: var(--font-cairo), "Cairo", "Tajawal", Arial, sans-serif;
   text-rendering: optimizeLegibility;
 }
 
-/* Focus visibility */
 :focus-visible {
-  outline: 2px solid var(--masrito-red);
+  outline: 2px solid #d90404;
   outline-offset: 2px;
 }
 
-/* Modern Web Guidance: prevent page scroll under modal <dialog> */
+/* Prevent page scroll under modal <dialog> */
 dialog:modal {
   overscroll-behavior: contain;
 }
@@ -46,7 +39,6 @@ dialog::backdrop {
   overflow: hidden;
   overscroll-behavior: contain;
   background: rgba(11, 17, 26, 0.72);
-  backdrop-filter: blur(4px);
 }
 
 /* Editorial news ticker */
@@ -79,7 +71,6 @@ dialog::backdrop {
   }
 }
 
-/* Subtle custom scrollbar for horizontal category strip */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }

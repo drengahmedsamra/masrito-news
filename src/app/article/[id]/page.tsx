@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { ExternalLink, Clock, Newspaper, ArrowRight } from "lucide-react";
+import { Clock, ArrowRight } from "lucide-react";
 import { NewsCard } from "@/components/NewsCard";
 import { NewsImage } from "@/components/NewsImage";
 import { SectionHeader } from "@/components/SectionHeader";
@@ -71,7 +71,7 @@ async function ArticleView({
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
         {/* Article Body */}
-        <article className="lg:col-span-8 rounded-3xl border border-[#E4E7EC] bg-white p-5 sm:p-8 shadow-xs space-y-6">
+        <article className="lg:col-span-8 rounded-3xl border border-[#E4E7EC] bg-white p-5 sm:p-8 shadow-sm space-y-6">
           <div className="flex flex-wrap items-center gap-2.5">
             <Link
               href={`/category/${article.category}`}
@@ -79,10 +79,6 @@ async function ArticleView({
             >
               {category?.name}
             </Link>
-            <span className="inline-flex items-center gap-1.5 rounded-md bg-[#0B111A] px-3 py-1 text-xs font-bold text-white">
-              <Newspaper className="h-3.5 w-3.5 text-[#D90404]" aria-hidden="true" />
-              <span>المصدر: {article.sourceName}</span>
-            </span>
           </div>
 
           <h1 className="text-2xl sm:text-4xl font-black leading-snug text-[#0B111A]">
@@ -119,29 +115,7 @@ async function ArticleView({
             ))}
           </div>
 
-          {/* Source attribution & direct link */}
-          <div className="rounded-2xl bg-[#0B111A] p-5 sm:p-6 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="space-y-1">
-              <p className="text-xs font-bold text-[#ff7070]">
-                استيراد تلقائي — مصريتو نيوز
-              </p>
-              <p className="text-sm font-bold text-white">
-                للاطلاع على النص الكامل والتفاصيل الإضافية من المصدر الأصلي (
-                {article.sourceName}):
-              </p>
-            </div>
-            <a
-              href={article.link}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="shrink-0 inline-flex items-center justify-center gap-2 rounded-xl bg-[#D90404] px-5 py-3 text-sm font-black text-white hover:bg-[#A60303] transition-colors"
-            >
-              <span>قراءة الخبر من المصدر</span>
-              <ExternalLink className="h-4 w-4" aria-hidden="true" />
-            </a>
-          </div>
-
-          <div className="pt-2">
+          <div className="pt-2 border-t border-[#E4E7EC]">
             <Link
               href={`/category/${article.category}`}
               className="inline-flex items-center gap-2 text-sm font-extrabold text-[#D90404] hover:text-[#0B111A] transition-colors"
@@ -154,7 +128,7 @@ async function ArticleView({
 
         {/* Related News Sidebar */}
         <aside className="lg:col-span-4 space-y-6">
-          <div className="rounded-2xl border border-[#E4E7EC] bg-white p-5 shadow-xs">
+          <div className="rounded-2xl border border-[#E4E7EC] bg-white p-5 shadow-sm">
             <SectionHeader
               title={`المزيد في ${category?.name}`}
               href={`/category/${article.category}`}

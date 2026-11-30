@@ -8,9 +8,8 @@ import { EDITORIAL_INFO } from "@/lib/editorial-config";
 import { getAggregatedNews } from "@/lib/news-aggregator";
 
 export const metadata: Metadata = {
-  title: `إضافة استيراد الأخبار التلقائي (RSS) | ${EDITORIAL_INFO.siteName}`,
-  description:
-    "مراقبة مصادر استيراد الأخبار الأوتوماتيك في مصريتو نيوز بدون قاعدة بيانات.",
+  title: `حالة التحديثات الإخبارية | ${EDITORIAL_INFO.siteName}`,
+  description: "متابعة حالة التحديث اللحظي للأقسام الإخبارية في مصريتو نيوز.",
 };
 
 async function SourcesDashboard() {
@@ -25,16 +24,14 @@ async function SourcesDashboard() {
         <div className="space-y-2 max-w-2xl">
           <div className="inline-flex items-center gap-2 rounded-full bg-[#D90404] px-3 py-1 text-xs font-black">
             <Radio className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>محرك الاستيراد التلقائي RSS بدون قاعدة بيانات</span>
+            <span>نظام التحديث الإخباري المباشر</span>
           </div>
           <h1 className="text-2xl sm:text-4xl font-black">
-            مصادر الأخبار والاستيراد الأوتوماتيك
+            لوحة متابعة التحديث اللحظي
           </h1>
           <p className="text-sm text-white/75 leading-relaxed">
-            يستورد موقع مصريتو نيوز الأخبار تلقائياً لحظة بلحظة من كبرى الصحف
-            والمواقع المصرية والعربية عبر خلاصات RSS، مع تصنيف ذكي للأقسام
-            وتنظيف النصوص وإزالة التكرار وتحديث فوري دون الحاجة إلى قاعدة
-            بيانات.
+            متابعة حالة قنوات التحديث الإخباري والتصنيف الفوري للأخبار في جميع
+            أقسام مصريتو نيوز.
           </p>
         </div>
 
@@ -48,7 +45,7 @@ async function SourcesDashboard() {
 
       {/* KPI Cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div className="rounded-2xl border border-[#E4E7EC] bg-white p-5 shadow-xs flex items-center gap-4">
+        <div className="rounded-2xl border border-[#E4E7EC] bg-white p-5 shadow-sm flex items-center gap-4">
           <div className="rounded-xl bg-[#D90404]/10 p-3 text-[#D90404]">
             <Radio className="h-6 w-6" aria-hidden="true" />
           </div>
@@ -60,7 +57,7 @@ async function SourcesDashboard() {
           </div>
         </div>
 
-        <div className="rounded-2xl border border-[#E4E7EC] bg-white p-5 shadow-xs flex items-center gap-4">
+        <div className="rounded-2xl border border-[#E4E7EC] bg-white p-5 shadow-sm flex items-center gap-4">
           <div className="rounded-xl bg-[#0B111A] p-3 text-white">
             <Layers className="h-6 w-6" aria-hidden="true" />
           </div>
@@ -72,21 +69,21 @@ async function SourcesDashboard() {
           </div>
         </div>
 
-        <div className="rounded-2xl border border-[#E4E7EC] bg-white p-5 shadow-xs flex items-center gap-4">
+        <div className="rounded-2xl border border-[#E4E7EC] bg-white p-5 shadow-sm flex items-center gap-4">
           <div className="rounded-xl bg-emerald-500/10 p-3 text-emerald-700">
             <DatabaseZap className="h-6 w-6" aria-hidden="true" />
           </div>
           <div>
             <p className="text-xs font-bold text-[#525D6D]">وضع التشغيل</p>
             <p className="text-lg font-black text-[#0B111A]">
-              استيراد مباشر + Cache تلقائي
+              تحديث تلقائي مباشر
             </p>
           </div>
         </div>
       </div>
 
       {/* Sources Status Grid */}
-      <div className="rounded-2xl border border-[#E4E7EC] bg-white overflow-hidden shadow-xs">
+      <div className="rounded-2xl border border-[#E4E7EC] bg-white overflow-hidden shadow-sm">
         <div className="border-b border-[#E4E7EC] bg-[#F6F7F9] px-5 py-4 flex items-center justify-between">
           <h2 className="text-base font-black text-[#0B111A]">
             حالة خلاصات RSS المربوطة بالموقع

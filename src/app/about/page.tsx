@@ -66,7 +66,7 @@ export default function AboutPage() {
 
       {/* Editorial Standards */}
       <section className="grid grid-cols-1 gap-6 md:grid-cols-2">
-        <div className="rounded-2xl border border-[#E4E7EC] bg-white p-6 space-y-3 shadow-xs">
+        <div className="rounded-2xl border border-[#E4E7EC] bg-white p-6 space-y-3 shadow-sm">
           <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#D90404]/10 text-[#D90404]">
             <ShieldCheck className="h-5 w-5" aria-hidden="true" />
           </div>
@@ -75,27 +75,28 @@ export default function AboutPage() {
           </h2>
           <p className="text-sm leading-loose text-[#525D6D]">
             تقديم تجربة صحفية مصرية حديثة وسريعة بعيداً عن الفوضى البصرية، مع
-            الالتزام بالدقة والشفافية في نقل الخبر من مصادره الرسمية والصحفية
-            المعتمدة لحظة وقوعه.
+            الالتزام بالدقة والموضوعية في متابعة الشأن المصري والعربي لحظة
+            ببلحظة.
           </p>
         </div>
 
-        <div className="rounded-2xl border border-[#E4E7EC] bg-white p-6 space-y-3 shadow-xs">
+        <div className="rounded-2xl border border-[#E4E7EC] bg-white p-6 space-y-3 shadow-sm">
           <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#0B111A] text-white">
             <CheckCircle className="h-5 w-5" aria-hidden="true" />
           </div>
           <h2 className="text-xl font-black text-[#0B111A]">
-            التقنية والاستيراد التلقائي
+            تغطية شاملة على مدار الساعة
           </h2>
           <p className="text-sm leading-loose text-[#525D6D]">
-            تعتمد المنصة على إضافة استيراد أخبار ذكية عبر خلاصات RSS الموثوقة
-            مع التصنيف الآلي الفوري وإسناد كل خبر إلى مصدره الأصلي بدقة.
+            نواكب مستجدات السياسة والاقتصاد والتكنولوجيا والرياضة والتعليم والفن
+            والمنوعات والحوادث والأخبار العاجلة في واجهة عصرية مريحة للقراءة على
+            جميع الأجهزة.
           </p>
         </div>
       </section>
 
       {/* Sections Covered */}
-      <section className="rounded-2xl border border-[#E4E7EC] bg-white p-6 sm:p-8 space-y-5 shadow-xs">
+      <section className="rounded-2xl border border-[#E4E7EC] bg-white p-6 sm:p-8 space-y-5 shadow-sm">
         <h2 className="text-xl font-black text-[#0B111A]">
           الأقسام الإخبارية في مصريتو نيوز
         </h2>
