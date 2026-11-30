@@ -4,6 +4,7 @@ import { getAggregatedNews } from "@/lib/news-aggregator";
 
 export async function POST() {
   revalidateTag("news", "max");
+  revalidateTag("live-widgets", "max");
   const payload = await getAggregatedNews();
   return NextResponse.json({
     ok: true,

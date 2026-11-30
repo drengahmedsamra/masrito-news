@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { ArrowLeft, Flame, Sparkles } from "lucide-react";
+import { DailyInsightsStrip } from "@/components/DailyInsightsStrip";
 import { NewsCard } from "@/components/NewsCard";
 import { RelativeTime } from "@/components/RelativeTime";
 import { SectionHeader } from "@/components/SectionHeader";
@@ -105,6 +106,9 @@ async function HomeContent() {
           </aside>
         </div>
       </section>
+
+      {/* DAILY LIVE WIDGETS: GOOGLE TRENDS + GOLD PRICES + WEATHER */}
+      <DailyInsightsStrip />
 
       {/* POLITICS & ECONOMY */}
       <section aria-label="السياسة والاقتصاد" className="grid grid-cols-1 gap-8 lg:grid-cols-12">
