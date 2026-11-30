@@ -35,6 +35,9 @@ function cleanText(raw: string): string {
     .replace(/&amp;/gi, "&")
     .replace(/&quot;/gi, '"')
     .replace(/&#39;/gi, "'")
+    .replace(/المصدر\s*:\s*[^\n.،]+/gi, " ")
+    .replace(/\s*(?:لـ|ل)?\s*اليوم السابع\s*[:\-–—]?\s*/g, " ")
+    .replace(/\s*(?:لـ|ل)?\s*المصري اليوم\s*[:\-–—]?\s*/g, " ")
     .replace(/\s+/g, " ")
     .trim();
 }

@@ -55,25 +55,33 @@ function decodeHtmlEntities(input: string): string {
     });
 }
 
+function stripSourcePhrases(input: string): string {
+  return input
+    .replace(/المصدر\s*:\s*[^\n.،]+/gi, " ")
+    .replace(/\s*(?:لـ|ل)?\s*اليوم السابع\s*[:\-–—]?\s*/g, " ")
+    .replace(/\s*(?:لـ|ل)?\s*المصري اليوم\s*[:\-–—]?\s*/g, " ")
+    .replace(/\s+:\s+/g, ": ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 function stripHtmlAndBoilerplate(rawHtml: string | undefined, title: string): string {
   if (!rawHtml) return "";
   let text = rawHtml
     .replace(/<script[\s\S]*?<\/script>/gi, " ")
     .replace(/<style[\s\S]*?<\/style>/gi, " ")
     .replace(/<a\b[^>]*>[\s\S]*?<\/a>/gi, " ")
-    .replace(/<br\s*\/?>/gi, " ")
+    .replace(/<br\s*\/?>/gi, "\n")
     .replace(/<[^>]+>/g, " ");
 
-  text = decodeHtmlEntities(text)
-    .replace(/المصدر\s*:\s*[^\n]+/gi, " ")
-    .replace(/\s+/g, " ")
-    .trim();
+  text = stripSourcePhrases(decodeHtmlEntities(text));
 
   if (title && text.startsWith(title)) {
     text = text.slice(title.length).trim();
   }
   // Remove leading punctuation leftovers
   text = text.replace(/^[-–—:،.\s]+/, "").trim();
+  if (text.length < 15) return "";
   if (text.length > 260) {
     text = text.slice(0, 257).trimEnd() + "...";
   }
@@ -145,6 +153,8 @@ function extractSourceAndTitle(
   if (item.link && sourceConfig.throttleGroup !== "google") {
     sourceDomain = safeHostname(item.link);
   }
+
+  title = stripSourcePhrases(title).replace(/^[:\-–—\s]+/, "").trim();
 
   return { title, sourceName, sourceDomain };
 }
