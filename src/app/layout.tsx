@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Cairo } from "next/font/google";
 import { Suspense } from "react";
 import { EDITORIAL_INFO } from "@/lib/editorial-config";
+import { PwaManager } from "@/components/PwaManager";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import "./globals.css";
@@ -18,6 +19,11 @@ const SITE_URL = "https://news.masrito.com";
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   applicationName: EDITORIAL_INFO.siteName,
+  appleWebApp: {
+    capable: true,
+    title: EDITORIAL_INFO.siteName,
+    statusBarStyle: "black-translucent",
+  },
   title: {
     default: `${EDITORIAL_INFO.siteName} | بوابة إخبارية مصرية شاملة`,
     template: `%s | ${EDITORIAL_INFO.siteName}`,
@@ -143,6 +149,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           {children}
         </main>
         <SiteFooter />
+        <PwaManager />
       </body>
     </html>
   );

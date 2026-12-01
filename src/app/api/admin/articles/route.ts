@@ -6,6 +6,7 @@ import {
   createEditorialArticle,
   listAdminArticles,
 } from "@/lib/editorial-store";
+import { sendPushToAllSubscribers } from "@/lib/push-service";
 
 function validateImageUrl(raw: string | undefined | null): string | null {
   if (!raw || !raw.trim()) return null;
@@ -49,6 +50,7 @@ export async function POST(req: NextRequest) {
       imageUrl?: string | null;
       isBreaking?: boolean;
       isFeatured?: boolean;
+      sendPush?: boolean;
       status?: "published" | "draft";
     };
 
@@ -96,7 +98,25 @@ export async function POST(req: NextRequest) {
     });
 
     revalidateTag("news", "max");
-    return NextResponse.json({ ok: true, article: created }, { status: 201 });
+
+    let pushResult: { sent: number; failed: number } | undefined;
+    if (body.sendPush && status === "published") {
+      try {
+        const res = await sendPushToAllSubscribers({
+          title: body.isBreaking ? "عاجل | مصريتو نيوز" : "مصريتو نيوز",
+          body: created.title,
+          url: `/article/${created.id}`,
+        });
+        pushResult = { sent: res.sent, failed: res.failed };
+      } catch {
+        // Don't fail article publishing if push fails
+      }
+    }
+
+    return NextResponse.json(
+      { ok: true, article: created, pushResult },
+      { status: 201 }
+    );
   } catch (error) {
     return NextResponse.json(
       {

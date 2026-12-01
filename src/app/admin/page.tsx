@@ -10,6 +10,7 @@ import {
   listAdminArticles,
   listEditorialUsers,
 } from "@/lib/editorial-store";
+import { getPushSubscriberCount } from "@/lib/push-service";
 
 export const metadata: Metadata = {
   title: `لوحة التحكم | ${EDITORIAL_INFO.siteName}`,
@@ -27,9 +28,10 @@ async function DashboardGate() {
     redirect("/admin/login");
   }
 
-  const [articles, users] = await Promise.all([
+  const [articles, users, pushCount] = await Promise.all([
     listAdminArticles(user.role === "admin" ? undefined : user.id),
     user.role === "admin" ? listEditorialUsers() : Promise.resolve([]),
+    getPushSubscriberCount(),
   ]);
 
   return (
@@ -37,6 +39,7 @@ async function DashboardGate() {
       currentUser={user}
       initialArticles={articles}
       initialUsers={users}
+      initialPushCount={pushCount}
     />
   );
 }

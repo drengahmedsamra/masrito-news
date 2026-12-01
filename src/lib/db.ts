@@ -74,6 +74,22 @@ export async function ensureDbSchema(): Promise<void> {
         CREATE INDEX IF NOT EXISTS idx_editorial_articles_status_pub
         ON editorial_articles (status, published_at DESC)
       `;
+      await sql`
+        CREATE TABLE IF NOT EXISTS pwa_vapid_keys (
+          id TEXT PRIMARY KEY,
+          public_key TEXT NOT NULL,
+          private_key TEXT NOT NULL,
+          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )
+      `;
+      await sql`
+        CREATE TABLE IF NOT EXISTS push_subscriptions (
+          endpoint TEXT PRIMARY KEY,
+          p256dh TEXT NOT NULL,
+          auth TEXT NOT NULL,
+          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )
+      `;
     })().catch((err) => {
       globalForDb.__masritoSchemaReady = undefined;
       throw err;

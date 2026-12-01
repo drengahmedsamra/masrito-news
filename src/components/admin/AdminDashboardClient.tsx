@@ -4,12 +4,14 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
+  Bell,
   Edit3,
   ExternalLink,
   FileText,
   ImagePlus,
   LogOut,
   PlusCircle,
+  Send,
   Shield,
   Trash2,
   UserPlus,
@@ -26,9 +28,10 @@ interface AdminDashboardClientProps {
   currentUser: SessionUser;
   initialArticles: EditorialArticleRecord[];
   initialUsers: EditorialUserRecord[];
+  initialPushCount: number;
 }
 
-type TabKey = "compose" | "articles" | "users";
+type TabKey = "compose" | "articles" | "push" | "users";
 
 async function compressImageToDataUrl(file: File): Promise<string> {
   const readerUrl = await new Promise<string>((resolve, reject) => {
@@ -60,6 +63,7 @@ export function AdminDashboardClient({
   currentUser,
   initialArticles,
   initialUsers,
+  initialPushCount,
 }: AdminDashboardClientProps) {
   const router = useRouter();
   const isAdmin = currentUser.role === "admin";
@@ -68,6 +72,7 @@ export function AdminDashboardClient({
   const [articles, setArticles] =
     useState<EditorialArticleRecord[]>(initialArticles);
   const [users, setUsers] = useState<EditorialUserRecord[]>(initialUsers);
+  const [pushCount] = useState<number>(initialPushCount);
   const [feedback, setFeedback] = useState<{
     type: "ok" | "err";
     text: string;
@@ -82,8 +87,15 @@ export function AdminDashboardClient({
   const [imageUrl, setImageUrl] = useState("");
   const [isBreaking, setIsBreaking] = useState(false);
   const [isFeatured, setIsFeatured] = useState(false);
+  const [sendPush, setSendPush] = useState(false);
   const [status, setStatus] = useState<"published" | "draft">("published");
   const [savingArticle, setSavingArticle] = useState(false);
+
+  // Custom push notification state
+  const [pushTitle, setPushTitle] = useState("عاجل | مصريتو نيوز");
+  const [pushBody, setPushBody] = useState("");
+  const [pushUrl, setPushUrl] = useState("/");
+  const [sendingPush, setSendingPush] = useState(false);
 
   // New editor state
   const [newName, setNewName] = useState("");
@@ -101,6 +113,7 @@ export function AdminDashboardClient({
     setImageUrl("");
     setIsBreaking(false);
     setIsFeatured(false);
+    setSendPush(false);
     setStatus("published");
   };
 
@@ -137,12 +150,14 @@ export function AdminDashboardClient({
           imageUrl: imageUrl || null,
           isBreaking,
           isFeatured,
+          sendPush: !editingId && sendPush,
           status,
         }),
       });
       const data = (await res.json()) as {
         error?: string;
         article?: EditorialArticleRecord;
+        pushResult?: { sent: number; failed: number };
       };
       if (!res.ok || !data.article) {
         setFeedback({ type: "err", text: data.error || "تعذر حفظ الخبر" });
@@ -156,7 +171,13 @@ export function AdminDashboardClient({
         setFeedback({ type: "ok", text: "تم تحديث الخبر ونشره بنجاح" });
       } else {
         setArticles((prev) => [data.article!, ...prev]);
-        setFeedback({ type: "ok", text: "تم نشر الخبر في مصريتو نيوز بنجاح" });
+        const pushNote = data.pushResult
+          ? ` • تم إرسال إشعار لـ ${data.pushResult.sent} مشترك`
+          : "";
+        setFeedback({
+          type: "ok",
+          text: `تم نشر الخبر في مصريتو نيوز بنجاح${pushNote}`,
+        });
       }
       resetForm();
       router.refresh();
@@ -343,6 +364,19 @@ export function AdminDashboardClient({
           <span>الأخبار المنشورة ({articles.length})</span>
         </button>
 
+        <button
+          type="button"
+          onClick={() => setTab("push")}
+          className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-black transition-colors cursor-pointer ${
+            tab === "push"
+              ? "bg-[#0B111A] text-white"
+              : "bg-white border border-[#E4E7EC] text-[#111827] hover:border-[#0B111A]"
+          }`}
+        >
+          <Bell className="h-4 w-4 text-[#D90404]" aria-hidden="true" />
+          <span>إشعارات التطبيق ({pushCount})</span>
+        </button>
+
         {isAdmin && (
           <button
             type="button"
@@ -527,6 +561,18 @@ export function AdminDashboardClient({
               </label>
             )}
 
+            {!editingId && (
+              <label className="inline-flex items-center gap-2 text-xs font-extrabold text-[#D90404] cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={sendPush}
+                  onChange={(e) => setSendPush(e.target.checked)}
+                  className="h-4 w-4 accent-[#D90404]"
+                />
+                <span>إرسال إشعار فوري للهواتف عند النشر</span>
+              </label>
+            )}
+
             <div className="flex items-center gap-2 mr-auto">
               <span className="text-xs font-bold text-[#525D6D]">الحالة:</span>
               <select
@@ -652,6 +698,110 @@ export function AdminDashboardClient({
             </div>
           )}
         </div>
+      )}
+
+      {/* TAB: SEND PUSH NOTIFICATION */}
+      {tab === "push" && (
+        <form
+          onSubmit={async (e) => {
+            e.preventDefault();
+            setSendingPush(true);
+            setFeedback(null);
+            try {
+              const res = await fetch("/api/admin/push", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  title: pushTitle,
+                  body: pushBody,
+                  url: pushUrl,
+                }),
+              });
+              const data = (await res.json()) as {
+                error?: string;
+                sent?: number;
+                failed?: number;
+              };
+              if (!res.ok) {
+                setFeedback({
+                  type: "err",
+                  text: data.error || "تعذر إرسال الإشعار",
+                });
+                return;
+              }
+              setPushBody("");
+              setFeedback({
+                type: "ok",
+                text: `تم إرسال الإشعار إلى ${data.sent ?? 0} جهاز بنجاح`,
+              });
+            } finally {
+              setSendingPush(false);
+            }
+          }}
+          className="rounded-3xl border border-[#E4E7EC] bg-white p-6 sm:p-8 shadow-sm space-y-5 max-w-2xl"
+        >
+          <div className="flex items-center justify-between border-b border-[#E4E7EC] pb-3">
+            <div className="flex items-center gap-2">
+              <Bell className="h-5 w-5 text-[#D90404]" aria-hidden="true" />
+              <h2 className="text-lg font-black text-[#0B111A]">
+                إرسال إشعار فوري لمستخدمي التطبيق
+              </h2>
+            </div>
+            <span className="rounded-full bg-[#D90404]/10 px-3 py-1 text-xs font-black text-[#D90404]">
+              {pushCount} جهاز مشترك
+            </span>
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="block text-xs font-extrabold text-[#111827]">
+              عنوان الإشعار
+            </label>
+            <input
+              type="text"
+              required
+              value={pushTitle}
+              onChange={(e) => setPushTitle(e.target.value)}
+              className="w-full rounded-xl border border-[#E4E7EC] bg-[#F6F7F9] px-4 py-2.5 text-sm font-bold focus:border-[#D90404] focus:bg-white focus:outline-none"
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="block text-xs font-extrabold text-[#111827]">
+              نص التنبيه *
+            </label>
+            <textarea
+              required
+              rows={3}
+              value={pushBody}
+              onChange={(e) => setPushBody(e.target.value)}
+              placeholder="اكتب الخبر العاجل أو الرسالة التي ستظهر على شاشة الهاتف..."
+              className="w-full rounded-xl border border-[#E4E7EC] bg-[#F6F7F9] px-4 py-3 text-sm focus:border-[#D90404] focus:bg-white focus:outline-none"
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="block text-xs font-extrabold text-[#111827]">
+              الرابط عند الضغط على الإشعار
+            </label>
+            <input
+              type="text"
+              dir="ltr"
+              value={pushUrl}
+              onChange={(e) => setPushUrl(e.target.value)}
+              placeholder="/"
+              className="w-full rounded-xl border border-[#E4E7EC] bg-[#F6F7F9] px-4 py-2.5 text-xs font-bold text-left focus:border-[#D90404] focus:bg-white focus:outline-none"
+            />
+          </div>
+
+          <button
+            type="submit"
+            disabled={sendingPush}
+            className="inline-flex items-center gap-2 rounded-xl bg-[#D90404] px-6 py-3 text-sm font-black text-white hover:bg-[#A60303] transition-colors cursor-pointer disabled:opacity-60"
+          >
+            <Send className="h-4 w-4" aria-hidden="true" />
+            <span>{sendingPush ? "جاري الإرسال..." : "إرسال الإشعار الآن"}</span>
+          </button>
+        </form>
       )}
 
       {/* TAB 3: EDITORS & PERMISSIONS (ADMIN ONLY) */}
