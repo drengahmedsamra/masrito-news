@@ -190,7 +190,7 @@ function classifyArticle(
   let bestScore = 0;
 
   for (const cat of CATEGORIES) {
-    if (cat.slug === "breaking") continue;
+    if (cat.slug === "breaking" || cat.slug === "opinion") continue;
     let score = 0;
     for (const kw of cat.keywords) {
       if (haystack.includes(kw)) {
@@ -435,8 +435,9 @@ async function runLiveAggregation(): Promise<AggregatedNewsPayload> {
     byCategory.breaking = [...byCategory.breaking, ...extras];
   }
 
-  // Ensure every category has visual image-backed articles if a single feed returned few
+  // Ensure every news category (except authored-only opinion) has visual image-backed articles
   for (const cat of CATEGORIES) {
+    if (cat.slug === "opinion") continue;
     if (byCategory[cat.slug].length < 4) {
       const existingIds = new Set(byCategory[cat.slug].map((i) => i.id));
       const extras = dedupedCombined

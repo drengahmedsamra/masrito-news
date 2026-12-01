@@ -74,25 +74,38 @@ async function CategoryView({
       {/* Content Layout */}
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
         <div className="lg:col-span-8 space-y-6">
-          {lead && (
-            <NewsCard
-              article={lead}
-              variant="hero"
-              priority
-              referenceNowIso={payload.fetchedAt}
-            />
-          )}
+          {items.length === 0 ? (
+            <div className="rounded-2xl border border-[#E4E7EC] bg-white p-10 text-center space-y-3 shadow-sm">
+              <p className="text-lg font-black text-[#0B111A]">
+                لا توجد مقالات منشورة في قسم {category.name} حالياً
+              </p>
+              <p className="text-sm text-[#525D6D]">
+                تظهر هنا المقالات فور نشرها من لوحة تحرير مصريتو نيوز.
+              </p>
+            </div>
+          ) : (
+            <>
+              {lead && (
+                <NewsCard
+                  article={lead}
+                  variant="hero"
+                  priority
+                  referenceNowIso={payload.fetchedAt}
+                />
+              )}
 
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-            {rest.map((article) => (
-              <NewsCard
-                key={article.id}
-                article={article}
-                variant="standard"
-                referenceNowIso={payload.fetchedAt}
-              />
-            ))}
-          </div>
+              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                {rest.map((article) => (
+                  <NewsCard
+                    key={article.id}
+                    article={article}
+                    variant="standard"
+                    referenceNowIso={payload.fetchedAt}
+                  />
+                ))}
+              </div>
+            </>
+          )}
         </div>
 
         <aside className="lg:col-span-4 space-y-6">

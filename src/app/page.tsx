@@ -155,6 +155,47 @@ async function HomeContent() {
         </div>
       </section>
 
+      {/* OPINION ARTICLES (AUTHORED) & INTERNATIONAL */}
+      {byCategory.opinion.length > 0 && (
+        <section aria-label="مقالات رأي">
+          <SectionHeader
+            title="مقالات رأي"
+            href="/category/opinion"
+            accent="red"
+            subtitle="تحليلات ومقالات كتّاب ومحرري مصريتو نيوز"
+          />
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {byCategory.opinion.slice(0, 4).map((article) => (
+              <NewsCard
+                key={article.id}
+                article={article}
+                variant="standard"
+                referenceNowIso={fetchedAt}
+              />
+            ))}
+          </div>
+        </section>
+      )}
+
+      <section aria-label="أخبار دولية">
+        <SectionHeader
+          title="دولي وعالمي"
+          href="/category/international"
+          accent="black"
+          subtitle="متابعة الأحداث العالمية والقضايا الإقليمية والدبلوماسية الدولية"
+        />
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {byCategory.international.slice(0, 4).map((article) => (
+            <NewsCard
+              key={article.id}
+              article={article}
+              variant="standard"
+              referenceNowIso={fetchedAt}
+            />
+          ))}
+        </div>
+      </section>
+
       {/* DARK EDITORIAL SPOTLIGHT: SPORTS & ACCIDENTS */}
       <section
         aria-label="الرياضة والحوادث"
