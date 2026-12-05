@@ -224,14 +224,14 @@ async function fetchFeedTextWithRetry(url: string): Promise<string> {
             "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
           Accept: "application/rss+xml, application/xml, text/xml, */*",
         },
-        signal: AbortSignal.timeout(7000),
+        signal: AbortSignal.timeout(4500),
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       return await res.text();
     } catch (err) {
       lastError = err;
       if (attempt === 0) {
-        await new Promise((r) => setTimeout(r, 300));
+        await new Promise((r) => setTimeout(r, 200));
       }
     }
   }
@@ -331,19 +331,24 @@ async function runLiveAggregation(): Promise<AggregatedNewsPayload> {
   const directSources = RSS_SOURCES.filter((s) => s.throttleGroup !== "youm7");
   const youm7Sources = RSS_SOURCES.filter((s) => s.throttleGroup === "youm7");
 
-  // Fetch regional/international direct feeds concurrently
-  const directResults = await Promise.all(directSources.map(fetchSingleFeed));
-
-  // Fetch Youm7 section feeds in small polite batches of 2 to avoid CDN connection drops
-  const youm7Results: Awaited<ReturnType<typeof fetchSingleFeed>>[] = [];
-  for (let i = 0; i < youm7Sources.length; i += 2) {
-    const batch = youm7Sources.slice(i, i + 2);
-    const batchResults = await Promise.all(batch.map(fetchSingleFeed));
-    youm7Results.push(...batchResults);
-    if (i + 2 < youm7Sources.length) {
-      await new Promise((r) => setTimeout(r, 200));
+  const fetchYoum7Batched = async () => {
+    const results: Awaited<ReturnType<typeof fetchSingleFeed>>[] = [];
+    for (let i = 0; i < youm7Sources.length; i += 5) {
+      const batch = youm7Sources.slice(i, i + 5);
+      const batchResults = await Promise.all(batch.map(fetchSingleFeed));
+      results.push(...batchResults);
+      if (i + 5 < youm7Sources.length) {
+        await new Promise((r) => setTimeout(r, 120));
+      }
     }
-  }
+    return results;
+  };
+
+  // Run regional/international feeds and Youm7 batches in parallel for ~1s total refresh
+  const [directResults, youm7Results] = await Promise.all([
+    Promise.all(directSources.map(fetchSingleFeed)),
+    fetchYoum7Batched(),
+  ]);
 
   const allResults = [...youm7Results, ...directResults];
   const statuses = allResults.map((r) => r.status);
@@ -394,22 +399,41 @@ async function runLiveAggregation(): Promise<AggregatedNewsPayload> {
     authorName: row.authorName,
   }));
 
-  // Sort RSS articles: newest first; within close timeframe, prefer items with images
-  articles.sort((a, b) => {
-    const timeDiff =
-      new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime();
-    if (Math.abs(timeDiff) > 45 * 60 * 1000) return timeDiff;
-    if (Boolean(a.imageUrl) !== Boolean(b.imageUrl)) {
-      return a.imageUrl ? -1 : 1;
-    }
-    return timeDiff;
-  });
+  const nowMs = Date.now();
+  const featuredWindowMs = 24 * 60 * 60 * 1000;
 
-  // Put featured & newly published editorial articles ahead so editor publications lead immediately
+  // Merge editorial and imported articles, sorted strictly newest-first
+  // Only the single newest featured article within the last 24h stays pinned at #1
   const combinedArticles = [...editorialArticles, ...articles];
   const dedupedCombined = Array.from(
     new Map(combinedArticles.map((a) => [a.id, a])).values()
   );
+
+  let activeFeaturedId: string | null = null;
+  for (const item of dedupedCombined) {
+    if (
+      item.isFeatured &&
+      nowMs - new Date(item.publishedAt).getTime() <= featuredWindowMs
+    ) {
+      if (
+        !activeFeaturedId ||
+        new Date(item.publishedAt).getTime() >
+          new Date(
+            dedupedCombined.find((x) => x.id === activeFeaturedId)!.publishedAt
+          ).getTime()
+      ) {
+        activeFeaturedId = item.id;
+      }
+    }
+  }
+
+  dedupedCombined.sort((a, b) => {
+    if (a.id === activeFeaturedId) return -1;
+    if (b.id === activeFeaturedId) return 1;
+    return (
+      new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime()
+    );
+  });
 
   const byCategory = Object.fromEntries(
     CATEGORIES.map((c) => [c.slug, [] as NewsArticle[]])
@@ -473,9 +497,9 @@ async function runLiveAggregation(): Promise<AggregatedNewsPayload> {
 export async function getAggregatedNews(): Promise<AggregatedNewsPayload> {
   "use cache";
   cacheLife({
-    stale: 300,
+    stale: 60,
     revalidate: 1800,
-    expire: 14400,
+    expire: 1860,
   });
   cacheTag("news");
   return runLiveAggregation();

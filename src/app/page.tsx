@@ -10,9 +10,18 @@ import { EDITORIAL_INFO } from "@/lib/editorial-config";
 import { getAggregatedNews } from "@/lib/news-aggregator";
 import type { NewsArticle } from "@/lib/news-types";
 
-function pickHeroArticle(articles: NewsArticle[]): NewsArticle | undefined {
+function pickHeroArticle(
+  articles: NewsArticle[],
+  referenceIso: string
+): NewsArticle | undefined {
+  const refMs = new Date(referenceIso).getTime();
+  const recentFeatured = articles.find(
+    (a) =>
+      a.isFeatured &&
+      refMs - new Date(a.publishedAt).getTime() <= 24 * 60 * 60 * 1000
+  );
   return (
-    articles.find((a) => a.isFeatured) ??
+    recentFeatured ??
     articles.find((a) => Boolean(a.imageUrl)) ??
     articles[0]
   );
@@ -22,7 +31,7 @@ async function HomeContent() {
   const payload = await getAggregatedNews();
   const { byCategory, breaking, articles, fetchedAt } = payload;
 
-  const hero = pickHeroArticle(articles);
+  const hero = pickHeroArticle(articles, fetchedAt);
   const secondaryHero = articles
     .filter((a) => a.id !== hero?.id)
     .slice(0, 2);

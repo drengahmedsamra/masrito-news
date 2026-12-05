@@ -345,9 +345,9 @@ async function fetchEgyptWeather(): Promise<CityWeather[]> {
 export async function getDailyWidgetsData(): Promise<DailyWidgetsPayload> {
   "use cache";
   cacheLife({
-    stale: 300,
+    stale: 60,
     revalidate: 1800,
-    expire: 14400,
+    expire: 1860,
   });
   cacheTag("live-widgets");
 

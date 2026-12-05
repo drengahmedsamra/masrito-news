@@ -202,6 +202,30 @@ export function AdminDashboardClient({
     setFeedback(null);
   };
 
+  const handleToggleFeatured = async (art: EditorialArticleRecord) => {
+    const res = await fetch(`/api/admin/articles/${art.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ isFeatured: !art.isFeatured }),
+    });
+    const data = (await res.json()) as {
+      error?: string;
+      article?: EditorialArticleRecord;
+    };
+    if (res.ok && data.article) {
+      setArticles((prev) =>
+        prev.map((a) => (a.id === art.id ? data.article! : a))
+      );
+      setFeedback({
+        type: "ok",
+        text: data.article.isFeatured
+          ? "تم تثبيت الخبر كخبر رئيسي (لمدة 24 ساعة)"
+          : "تم إلغاء تثبيت الخبر بنجاح",
+      });
+      router.refresh();
+    }
+  };
+
   const handleDeleteArticle = async (id: string) => {
     if (!confirm("هل أنت متأكد من حذف هذا الخبر نهائياً؟")) return;
     const res = await fetch(`/api/admin/articles/${id}`, { method: "DELETE" });
@@ -666,7 +690,20 @@ export function AdminDashboardClient({
                     </h3>
                   </div>
 
-                  <div className="flex items-center gap-2 shrink-0">
+                  <div className="flex flex-wrap items-center gap-2 shrink-0">
+                    {isAdmin && (
+                      <button
+                        type="button"
+                        onClick={() => handleToggleFeatured(art)}
+                        className={`rounded-lg border px-3 py-1.5 text-xs font-bold cursor-pointer ${
+                          art.isFeatured
+                            ? "border-[#0B111A] bg-[#0B111A] text-white hover:bg-[#1f2937]"
+                            : "border-[#E4E7EC] text-[#111827] hover:border-[#0B111A]"
+                        }`}
+                      >
+                        {art.isFeatured ? "إلغاء التثبيت" : "تثبيت رئيسي"}
+                      </button>
+                    )}
                     {art.status === "published" && (
                       <Link
                         href={`/article/${art.id}`}
