@@ -142,9 +142,9 @@ export function NavBarClient() {
         <div className="flex h-full flex-col justify-between">
           <div>
             <div className="flex items-center justify-between border-b border-white/10 px-5 py-4">
-              <h1 id="mobile-drawer-title" className="text-base font-black">
+              <h2 id="mobile-drawer-title" className="text-base font-black">
                 مصريتو <span className="text-[#D90404]">نيوز</span>
-              </h1>
+              </h2>
               <button
                 type="button"
                 onClick={closeDrawer}

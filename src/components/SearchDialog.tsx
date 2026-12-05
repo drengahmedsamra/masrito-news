@@ -119,9 +119,9 @@ export function SearchDialog({
         <div className="border-b border-[#E4E7EC] bg-[#0B111A] px-5 py-4 text-white flex items-center justify-between rounded-t-2xl">
           <div className="flex items-center gap-2">
             <span className="h-2.5 w-2.5 rounded-full bg-[#D90404]" />
-            <h1 id="search-dialog-title" className="text-base font-extrabold">
+            <h2 id="search-dialog-title" className="text-base font-extrabold">
               البحث في مصريتو نيوز
-            </h1>
+            </h2>
           </div>
           <button
             type="button"

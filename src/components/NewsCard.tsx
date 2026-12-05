@@ -55,11 +55,11 @@ export function NewsCard({
             )}
           </div>
 
-          <h1 className="text-xl sm:text-3xl font-black leading-snug text-white group-hover:text-[#ffd6d6] transition-colors">
+          <h2 className="text-xl sm:text-3xl font-black leading-snug text-white group-hover:text-[#ffd6d6] transition-colors">
             <Link href={href} className="pointer-events-auto">
               {article.title}
             </Link>
-          </h1>
+          </h2>
 
           <p className="hidden sm:line-clamp-2 text-sm text-white/80 leading-relaxed max-w-3xl">
             {article.summary}
