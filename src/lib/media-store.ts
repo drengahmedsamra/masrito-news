@@ -136,6 +136,34 @@ async function fetchMediaAlbumsDirect(
   }
 }
 
+function toPublicItemUrl(item: MediaItemRecord): string {
+  if (item.type === "image" && item.url.startsWith("data:image/")) {
+    const version = new Date(item.createdAt).getTime();
+    return `/api/images/media/${item.id}?v=${version}`;
+  }
+  return item.url;
+}
+
+function toPublicAlbums(albums: MediaAlbumRecord[]): MediaAlbumRecord[] {
+  return albums.map((album) => {
+    const publicItems = album.items.map((it) => ({
+      ...it,
+      url: toPublicItemUrl(it),
+    }));
+    const firstImage = publicItems.find((i) => i.type === "image");
+    const coverImageUrl =
+      album.coverImageUrl?.startsWith("data:image/") && firstImage
+        ? firstImage.url
+        : album.coverImageUrl;
+
+    return {
+      ...album,
+      coverImageUrl,
+      items: publicItems,
+    };
+  });
+}
+
 export async function listMediaAlbums(): Promise<MediaAlbumRecord[]> {
   "use cache";
   cacheLife({
@@ -144,7 +172,8 @@ export async function listMediaAlbums(): Promise<MediaAlbumRecord[]> {
     expire: 1860,
   });
   cacheTag("media");
-  return fetchMediaAlbumsDirect();
+  const raw = await fetchMediaAlbumsDirect();
+  return toPublicAlbums(raw);
 }
 
 export async function listAdminMediaAlbums(
@@ -196,7 +225,8 @@ export async function getMediaAlbumCached(
     expire: 1860,
   });
   cacheTag("media");
-  return getMediaAlbumById(id);
+  const album = await getMediaAlbumById(id);
+  return album ? toPublicAlbums([album])[0] : null;
 }
 
 export async function createMediaAlbum(input: {

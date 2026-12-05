@@ -112,7 +112,7 @@ export async function verifyImageUrlLive(rawUrl: string): Promise<boolean> {
     let res = await fetch(rawUrl, {
       method: "HEAD",
       headers: { "User-Agent": REQUEST_HEADERS["User-Agent"] },
-      signal: AbortSignal.timeout(2500),
+      signal: AbortSignal.timeout(1800),
     });
 
     if (res.status === 405 || res.status === 403) {
@@ -122,7 +122,7 @@ export async function verifyImageUrlLive(rawUrl: string): Promise<boolean> {
           "User-Agent": REQUEST_HEADERS["User-Agent"],
           Range: "bytes=0-1023",
         },
-        signal: AbortSignal.timeout(2500),
+        signal: AbortSignal.timeout(1800),
       });
     }
 
@@ -148,7 +148,7 @@ export async function verifyRssArticle(
     const res = await fetch(articleUrl, {
       headers: REQUEST_HEADERS,
       redirect: "follow",
-      signal: AbortSignal.timeout(3500),
+      signal: AbortSignal.timeout(2500),
     });
     if (!res.ok) return null;
 

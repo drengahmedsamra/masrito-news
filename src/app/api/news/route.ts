@@ -32,9 +32,17 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  return NextResponse.json({
-    fetchedAt: payload.fetchedAt,
-    total: items.length,
-    articles: items.slice(0, limit),
-  });
+  return NextResponse.json(
+    {
+      fetchedAt: payload.fetchedAt,
+      total: items.length,
+      articles: items.slice(0, limit),
+    },
+    {
+      headers: {
+        "Cache-Control":
+          "public, max-age=60, s-maxage=300, stale-while-revalidate=1800",
+      },
+    }
+  );
 }

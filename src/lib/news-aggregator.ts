@@ -232,7 +232,7 @@ async function fetchFeedTextWithRetry(url: string): Promise<string> {
             "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
           Accept: "application/rss+xml, application/xml, text/xml, */*",
         },
-        signal: AbortSignal.timeout(4500),
+        signal: AbortSignal.timeout(3000),
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       return await res.text();
@@ -329,6 +329,19 @@ async function fetchSingleFeed(source: RssSourceConfig): Promise<{
   }
 }
 
+function resolvePublicEditorialImage(
+  id: string,
+  updatedAt: string,
+  imageUrl: string | null,
+  videoUrl: string | null
+): string | null {
+  if (imageUrl && imageUrl.startsWith("data:image/")) {
+    const version = new Date(updatedAt).getTime();
+    return `/api/images/article/${id}?v=${version}`;
+  }
+  return imageUrl ?? getYouTubeThumbnailUrl(videoUrl);
+}
+
 function normalizeTitleKey(title: string): string {
   return title
     .replace(/[^\u0600-\u06FFa-zA-Z0-9]/g, "")
@@ -341,12 +354,12 @@ async function runLiveAggregation(): Promise<AggregatedNewsPayload> {
 
   const fetchYoum7Batched = async () => {
     const results: Awaited<ReturnType<typeof fetchSingleFeed>>[] = [];
-    for (let i = 0; i < youm7Sources.length; i += 5) {
-      const batch = youm7Sources.slice(i, i + 5);
+    for (let i = 0; i < youm7Sources.length; i += 6) {
+      const batch = youm7Sources.slice(i, i + 6);
       const batchResults = await Promise.all(batch.map(fetchSingleFeed));
       results.push(...batchResults);
-      if (i + 5 < youm7Sources.length) {
-        await new Promise((r) => setTimeout(r, 120));
+      if (i + 6 < youm7Sources.length) {
+        await new Promise((r) => setTimeout(r, 80));
       }
     }
     return results;
@@ -404,11 +417,11 @@ async function runLiveAggregation(): Promise<AggregatedNewsPayload> {
     }
   }
 
-  // Pick balanced newest unverified candidates across categories (up to 6 per category, max 55 per run)
+  // Pick balanced newest unverified candidates across categories
   const selectedToVerify: NewsArticle[] = [];
   const selectedIds = new Set<string>();
-  const perCategoryCap = 6;
-  const maxVerifyPerRun = 55;
+  const perCategoryCap = dbCached.length >= 40 ? 3 : 6;
+  const maxVerifyPerRun = dbCached.length >= 40 ? 20 : 45;
 
   for (const cat of CATEGORIES) {
     if (cat.slug === "opinion") continue;
@@ -488,7 +501,12 @@ async function runLiveAggregation(): Promise<AggregatedNewsPayload> {
     sourceName: "مصريتو نيوز",
     sourceDomain: "news.masrito.com",
     category: row.category,
-    imageUrl: row.imageUrl ?? getYouTubeThumbnailUrl(row.videoUrl),
+    imageUrl: resolvePublicEditorialImage(
+      row.id,
+      row.updatedAt,
+      row.imageUrl,
+      row.videoUrl
+    ),
     videoUrl: row.videoUrl,
     publishedAt: row.publishedAt,
     isBreaking: row.isBreaking || row.category === "breaking",
@@ -629,7 +647,12 @@ export async function getArticleById(id: string): Promise<{
         sourceName: "مصريتو نيوز",
         sourceDomain: "news.masrito.com",
         category: dbRow.category,
-        imageUrl: dbRow.imageUrl ?? getYouTubeThumbnailUrl(dbRow.videoUrl),
+        imageUrl: resolvePublicEditorialImage(
+          dbRow.id,
+          dbRow.updatedAt,
+          dbRow.imageUrl,
+          dbRow.videoUrl
+        ),
         videoUrl: dbRow.videoUrl,
         publishedAt: dbRow.publishedAt,
         isBreaking: dbRow.isBreaking,
