@@ -683,7 +683,7 @@ export function AdminDashboardClient({
                           عاجل
                         </span>
                       )}
-                      <span className="text-[#525D6D]">بقلم: {art.authorName}</span>
+                      <span className="text-[#525D6D]">كتب {art.authorName}</span>
                     </div>
                     <h3 className="text-sm sm:text-base font-black text-[#0B111A] truncate">
                       {art.title}

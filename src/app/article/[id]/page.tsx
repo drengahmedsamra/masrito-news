@@ -137,7 +137,7 @@ async function ArticleView({
             </Link>
             {article.isEditorial && article.authorName && (
               <span className="rounded-md bg-[#0B111A] px-3 py-1 text-xs font-bold text-white">
-                بقلم: {article.authorName}
+                كتب {article.authorName}
               </span>
             )}
           </div>

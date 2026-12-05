@@ -181,7 +181,7 @@ export function NewsCard({
         <div className="pt-2.5 border-t border-[#F0F2F5] flex items-center justify-between gap-2 text-[11px] text-[#525D6D]">
           {article.isEditorial && article.authorName ? (
             <span className="font-bold text-[#0B111A] truncate">
-              بقلم: {article.authorName}
+              كتب {article.authorName}
             </span>
           ) : (
             <span />
