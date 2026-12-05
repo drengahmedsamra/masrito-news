@@ -137,10 +137,11 @@ export function ArticleViewCount({
   return (
     <span
       className={`${className} tabular-nums`}
-      title={`${displayViews} زيارة`}
+      title={`${displayViews}+ زيارة`}
     >
       <Eye className={iconClassName} aria-hidden="true" />
-      <span>{showLabel ? `${displayViews} زيارة` : displayViews}</span>
+      <span dir="ltr">{displayViews}+</span>
+      {showLabel && <span>زيارة</span>}
     </span>
   );
 }

@@ -164,7 +164,8 @@ async function ArticleView({
                 fallback={
                   <span className="inline-flex items-center gap-1.5 font-bold text-[#0B111A] tabular-nums">
                     <Eye className="h-4 w-4 text-[#D90404]" aria-hidden="true" />
-                    <span>1000 زيارة</span>
+                    <span dir="ltr">1000+</span>
+                    <span>زيارة</span>
                   </span>
                 }
               >

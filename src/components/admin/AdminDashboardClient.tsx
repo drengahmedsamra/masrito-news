@@ -750,7 +750,8 @@ export function AdminDashboardClient({
                           className="h-3 w-3 text-[#D90404]"
                           aria-hidden="true"
                         />
-                        <span>{1000 + (art.views ?? 0)} زيارة</span>
+                        <span dir="ltr">{1000 + (art.views ?? 0)}+</span>
+                        <span>زيارة</span>
                       </span>
                     </div>
                     <h3 className="text-sm sm:text-base font-black text-[#0B111A] truncate">
