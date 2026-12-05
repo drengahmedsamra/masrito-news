@@ -90,6 +90,13 @@ export async function ensureDbSchema(): Promise<void> {
           created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
         )
       `;
+      await sql`
+        CREATE TABLE IF NOT EXISTS article_views (
+          article_id TEXT PRIMARY KEY,
+          views INTEGER NOT NULL DEFAULT 0,
+          updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )
+      `;
     })().catch((err) => {
       globalForDb.__masritoSchemaReady = undefined;
       throw err;

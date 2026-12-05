@@ -7,6 +7,7 @@ import {
   Bell,
   Edit3,
   ExternalLink,
+  Eye,
   FileText,
   ImagePlus,
   LogOut,
@@ -684,6 +685,13 @@ export function AdminDashboardClient({
                         </span>
                       )}
                       <span className="text-[#525D6D]">كتب {art.authorName}</span>
+                      <span className="inline-flex items-center gap-1 rounded bg-[#F0F2F5] px-2 py-0.5 text-[#0B111A] tabular-nums">
+                        <Eye
+                          className="h-3 w-3 text-[#D90404]"
+                          aria-hidden="true"
+                        />
+                        <span>{1000 + (art.views ?? 0)} زيارة</span>
+                      </span>
                     </div>
                     <h3 className="text-sm sm:text-base font-black text-[#0B111A] truncate">
                       {art.title}

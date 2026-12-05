@@ -14,6 +14,7 @@ import type {
   SourceStatus,
 } from "./news-types";
 import { RSS_SOURCES, type RssSourceConfig } from "./rss-sources";
+import { getArticleViewsMap } from "./views-store";
 
 type CustomFeedItem = {
   title?: string;
@@ -434,6 +435,11 @@ async function runLiveAggregation(): Promise<AggregatedNewsPayload> {
       new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime()
     );
   });
+
+  const viewsMap = await getArticleViewsMap(dedupedCombined.map((a) => a.id));
+  for (const item of dedupedCombined) {
+    item.views = viewsMap[item.id] ?? 0;
+  }
 
   const byCategory = Object.fromEntries(
     CATEGORIES.map((c) => [c.slug, [] as NewsArticle[]])

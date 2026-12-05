@@ -15,6 +15,7 @@ export interface NewsArticle {
   isFeatured?: boolean;
   isEditorial?: boolean;
   authorName?: string;
+  views?: number;
 }
 
 export interface SourceStatus {

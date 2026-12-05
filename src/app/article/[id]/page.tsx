@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { Clock, ArrowRight } from "lucide-react";
+import { Clock, ArrowRight, Eye } from "lucide-react";
+import { ArticleViewBadgeSlot } from "@/components/ArticleViewBadgeSlot";
 import { NewsCard } from "@/components/NewsCard";
 import { NewsImage } from "@/components/NewsImage";
 import { SectionHeader } from "@/components/SectionHeader";
@@ -147,11 +148,23 @@ async function ArticleView({
           </h1>
 
           <div className="flex flex-wrap items-center justify-between gap-4 border-y border-[#E4E7EC] py-3.5">
-            <div className="flex items-center gap-2 text-xs sm:text-sm font-medium text-[#525D6D]">
-              <Clock className="h-4 w-4 text-[#D90404]" aria-hidden="true" />
-              <time dateTime={article.publishedAt}>
-                {formatCairoDateTime(article.publishedAt)} بتوقيت القاهرة
-              </time>
+            <div className="flex flex-wrap items-center gap-4 text-xs sm:text-sm font-medium text-[#525D6D]">
+              <div className="flex items-center gap-2">
+                <Clock className="h-4 w-4 text-[#D90404]" aria-hidden="true" />
+                <time dateTime={article.publishedAt}>
+                  {formatCairoDateTime(article.publishedAt)} بتوقيت القاهرة
+                </time>
+              </div>
+              <Suspense
+                fallback={
+                  <span className="inline-flex items-center gap-1.5 font-bold text-[#0B111A] tabular-nums">
+                    <Eye className="h-4 w-4 text-[#D90404]" aria-hidden="true" />
+                    <span>1000 زيارة</span>
+                  </span>
+                }
+              >
+                <ArticleViewBadgeSlot articleId={article.id} />
+              </Suspense>
             </div>
             <ShareButtons title={article.title} />
           </div>

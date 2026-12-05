@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { CATEGORY_MAP } from "@/lib/categories";
 import type { NewsArticle } from "@/lib/news-types";
+import { ArticleViewCount } from "./ArticleViewCount";
 import { NewsImage } from "./NewsImage";
 import { RelativeTime } from "./RelativeTime";
 
@@ -57,10 +58,20 @@ export function NewsCard({
             {article.summary}
           </p>
 
-          <div className="text-xs font-medium text-white/70">
+          <div className="flex flex-wrap items-center gap-3 text-xs font-medium text-white/75">
             <RelativeTime
               isoDate={article.publishedAt}
               fallbackNowIso={referenceNowIso}
+            />
+            <span className="text-white/35" aria-hidden="true">
+              •
+            </span>
+            <ArticleViewCount
+              articleId={article.id}
+              initialViews={article.views}
+              showLabel
+              iconClassName="h-3.5 w-3.5 text-[#ff7070]"
+              className="inline-flex items-center gap-1 font-bold text-white/85"
             />
           </div>
         </div>
@@ -94,10 +105,19 @@ export function NewsCard({
           <h3 className="text-sm font-extrabold leading-snug text-[#111827] group-hover:text-[#D90404] transition-colors line-clamp-2">
             <Link href={href}>{article.title}</Link>
           </h3>
-          <div className="text-[11px] text-[#525D6D]">
+          <div className="flex items-center gap-2.5 text-[11px] text-[#525D6D]">
             <RelativeTime
               isoDate={article.publishedAt}
               fallbackNowIso={referenceNowIso}
+            />
+            <span className="text-[#CBD5E1]" aria-hidden="true">
+              •
+            </span>
+            <ArticleViewCount
+              articleId={article.id}
+              initialViews={article.views}
+              iconClassName="h-3 w-3 text-[#D90404]"
+              className="inline-flex items-center gap-1 font-semibold text-[#525D6D]"
             />
           </div>
         </div>
@@ -132,10 +152,17 @@ export function NewsCard({
               {article.summary}
             </p>
           </div>
-          <div className="pt-2 border-t border-white/10 text-[11px] text-white/60">
+          <div className="pt-2 border-t border-white/10 flex items-center justify-between gap-2 text-[11px] text-white/65">
             <RelativeTime
               isoDate={article.publishedAt}
               fallbackNowIso={referenceNowIso}
+            />
+            <ArticleViewCount
+              articleId={article.id}
+              initialViews={article.views}
+              showLabel
+              iconClassName="h-3.5 w-3.5 text-[#ff7070]"
+              className="inline-flex items-center gap-1 font-semibold text-white/75"
             />
           </div>
         </div>
@@ -184,12 +211,33 @@ export function NewsCard({
               كتب {article.authorName}
             </span>
           ) : (
-            <span />
+            <ArticleViewCount
+              articleId={article.id}
+              initialViews={article.views}
+              showLabel
+              iconClassName="h-3.5 w-3.5 text-[#D90404]"
+              className="inline-flex items-center gap-1 font-semibold text-[#525D6D]"
+            />
           )}
-          <RelativeTime
-            isoDate={article.publishedAt}
-            fallbackNowIso={referenceNowIso}
-          />
+          <div className="flex items-center gap-2 shrink-0">
+            {article.isEditorial && article.authorName && (
+              <>
+                <ArticleViewCount
+                  articleId={article.id}
+                  initialViews={article.views}
+                  iconClassName="h-3 w-3 text-[#D90404]"
+                  className="inline-flex items-center gap-1 font-semibold text-[#525D6D]"
+                />
+                <span className="text-[#CBD5E1]" aria-hidden="true">
+                  •
+                </span>
+              </>
+            )}
+            <RelativeTime
+              isoDate={article.publishedAt}
+              fallbackNowIso={referenceNowIso}
+            />
+          </div>
         </div>
       </div>
     </article>

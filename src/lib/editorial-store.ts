@@ -26,6 +26,7 @@ export interface EditorialArticleRecord {
   authorName: string;
   publishedAt: string;
   updatedAt: string;
+  views?: number;
 }
 
 function mapArticleRow(r: Record<string, unknown>): EditorialArticleRecord {
@@ -45,6 +46,7 @@ function mapArticleRow(r: Record<string, unknown>): EditorialArticleRecord {
     authorName: String(r.author_name),
     publishedAt: new Date(String(r.published_at)).toISOString(),
     updatedAt: new Date(String(r.updated_at)).toISOString(),
+    views: Math.max(0, Number(r.views ?? 0)),
   };
 }
 
@@ -237,16 +239,18 @@ export async function listAdminArticles(
   const sql = getSql();
   const rows = authorIdFilter
     ? await sql`
-        SELECT id, title, summary, content, category, image_url, is_breaking, is_featured, status, author_id, author_name, published_at, updated_at
-        FROM editorial_articles
-        WHERE author_id = ${authorIdFilter}
-        ORDER BY published_at DESC
+        SELECT a.id, a.title, a.summary, a.content, a.category, a.image_url, a.is_breaking, a.is_featured, a.status, a.author_id, a.author_name, a.published_at, a.updated_at, COALESCE(v.views, 0)::int AS views
+        FROM editorial_articles a
+        LEFT JOIN article_views v ON v.article_id = a.id
+        WHERE a.author_id = ${authorIdFilter}
+        ORDER BY a.published_at DESC
         LIMIT 150
       `
     : await sql`
-        SELECT id, title, summary, content, category, image_url, is_breaking, is_featured, status, author_id, author_name, published_at, updated_at
-        FROM editorial_articles
-        ORDER BY published_at DESC
+        SELECT a.id, a.title, a.summary, a.content, a.category, a.image_url, a.is_breaking, a.is_featured, a.status, a.author_id, a.author_name, a.published_at, a.updated_at, COALESCE(v.views, 0)::int AS views
+        FROM editorial_articles a
+        LEFT JOIN article_views v ON v.article_id = a.id
+        ORDER BY a.published_at DESC
         LIMIT 150
       `;
   return rows.map((r) => mapArticleRow(r as Record<string, unknown>));

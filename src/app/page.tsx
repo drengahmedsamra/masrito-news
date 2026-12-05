@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { ArrowLeft, Flame, Sparkles } from "lucide-react";
+import { ArticleViewCount } from "@/components/ArticleViewCount";
 import { DailyInsightsStrip } from "@/components/DailyInsightsStrip";
 import { NewsCard } from "@/components/NewsCard";
 import { RelativeTime } from "@/components/RelativeTime";
@@ -93,7 +94,16 @@ async function HomeContent() {
                       </span>
                       <span>{CATEGORY_MAP[item.category]?.name}</span>
                     </span>
-                    <span className="text-white/55">
+                    <span className="flex items-center gap-2 text-white/55">
+                      <ArticleViewCount
+                        articleId={item.id}
+                        initialViews={item.views}
+                        iconClassName="h-3 w-3 text-[#ff7070]"
+                        className="inline-flex items-center gap-1 text-white/70"
+                      />
+                      <span className="text-white/30" aria-hidden="true">
+                        •
+                      </span>
                       <RelativeTime
                         isoDate={item.publishedAt}
                         fallbackNowIso={fetchedAt}
