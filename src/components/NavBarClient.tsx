@@ -69,6 +69,18 @@ export function NavBarClient() {
           الرئيسية
         </Link>
 
+        <Link
+          href="/masrito"
+          aria-current={pathname === "/masrito" ? "page" : undefined}
+          className={`shrink-0 px-2 py-2 text-xs xl:text-sm font-black border-b-2 transition-colors ${
+            pathname === "/masrito"
+              ? "border-[#D90404] text-[#D90404]"
+              : "border-transparent text-[#0B111A] hover:text-[#D90404]"
+          }`}
+        >
+          أخبار مصريتو
+        </Link>
+
         {CATEGORIES.map((cat) => {
           const href = `/category/${cat.slug}`;
           const active = pathname === href;
@@ -158,6 +170,23 @@ export function NavBarClient() {
                     }`}
                   >
                     الرئيسية
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/masrito"
+                    onClick={closeDrawer}
+                    aria-current={pathname === "/masrito" ? "page" : undefined}
+                    className={`flex items-center justify-between rounded-xl px-4 py-2.5 text-sm font-black ${
+                      pathname === "/masrito"
+                        ? "bg-[#D90404] text-white"
+                        : "text-[#ff8a8a] hover:bg-white/10"
+                    }`}
+                  >
+                    <span>أخبار مصريتو</span>
+                    <span className="rounded bg-[#D90404]/25 px-2 py-0.5 text-[10px] text-white">
+                      خاص
+                    </span>
                   </Link>
                 </li>
                 {CATEGORIES.map((cat) => {

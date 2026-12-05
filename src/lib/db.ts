@@ -64,6 +64,7 @@ export async function ensureDbSchema(): Promise<void> {
           video_url TEXT,
           is_breaking BOOLEAN NOT NULL DEFAULT false,
           is_featured BOOLEAN NOT NULL DEFAULT false,
+          pinned_at TIMESTAMPTZ,
           status TEXT NOT NULL DEFAULT 'published' CHECK (status IN ('published', 'draft')),
           author_id TEXT NOT NULL,
           author_name TEXT NOT NULL,
@@ -74,6 +75,10 @@ export async function ensureDbSchema(): Promise<void> {
       await sql`
         ALTER TABLE editorial_articles
         ADD COLUMN IF NOT EXISTS video_url TEXT
+      `;
+      await sql`
+        ALTER TABLE editorial_articles
+        ADD COLUMN IF NOT EXISTS pinned_at TIMESTAMPTZ
       `;
       await sql`
         CREATE INDEX IF NOT EXISTS idx_editorial_articles_status_pub

@@ -81,6 +81,14 @@ export async function SiteFooter() {
             <ul className="space-y-2.5 text-sm">
               <li>
                 <Link
+                  href="/masrito"
+                  className="text-[#ff8a8a] hover:underline font-bold"
+                >
+                  أخبار مصريتو (التقارير الخاصة)
+                </Link>
+              </li>
+              <li>
+                <Link
                   href="/editor-in-chief"
                   className="text-white/75 hover:text-[#ff7070] transition-colors"
                 >

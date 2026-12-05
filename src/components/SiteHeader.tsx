@@ -41,6 +41,12 @@ export async function SiteHeader() {
 
           <div className="hidden sm:flex items-center gap-4">
             <Link
+              href="/masrito"
+              className="text-white hover:text-[#ff8a8a] transition-colors font-extrabold"
+            >
+              أخبار مصريتو
+            </Link>
+            <Link
               href="/media"
               className="text-white/85 hover:text-[#ff8a8a] transition-colors font-bold"
             >

@@ -178,11 +178,21 @@ export function AdminDashboardClient({
 
       if (editingId) {
         setArticles((prev) =>
-          prev.map((a) => (a.id === editingId ? data.article! : a))
+          prev.map((a) => {
+            if (a.id === editingId) return data.article!;
+            return data.article!.isFeatured
+              ? { ...a, isFeatured: false, pinnedAt: null }
+              : a;
+          })
         );
         setFeedback({ type: "ok", text: "تم تحديث الخبر ونشره بنجاح" });
       } else {
-        setArticles((prev) => [data.article!, ...prev]);
+        setArticles((prev) => [
+          data.article!,
+          ...(data.article!.isFeatured
+            ? prev.map((a) => ({ ...a, isFeatured: false, pinnedAt: null }))
+            : prev),
+        ]);
         const pushNote = data.pushResult
           ? ` • تم إرسال إشعار لـ ${data.pushResult.sent} مشترك`
           : "";
@@ -227,12 +237,17 @@ export function AdminDashboardClient({
     };
     if (res.ok && data.article) {
       setArticles((prev) =>
-        prev.map((a) => (a.id === art.id ? data.article! : a))
+        prev.map((a) => {
+          if (a.id === art.id) return data.article!;
+          return data.article!.isFeatured
+            ? { ...a, isFeatured: false, pinnedAt: null }
+            : a;
+        })
       );
       setFeedback({
         type: "ok",
         text: data.article.isFeatured
-          ? "تم تثبيت الخبر كخبر رئيسي (لمدة 24 ساعة)"
+          ? "تم تثبيت الخبر كخبر رئيسي بشكل دائم"
           : "تم إلغاء تثبيت الخبر بنجاح",
       });
       router.refresh();

@@ -398,45 +398,45 @@ async function runLiveAggregation(): Promise<AggregatedNewsPayload> {
     publishedAt: row.publishedAt,
     isBreaking: row.isBreaking || row.category === "breaking",
     isFeatured: row.isFeatured,
+    pinnedAt: row.pinnedAt ?? row.updatedAt,
     isEditorial: true,
     authorName: row.authorName,
   }));
 
-  const nowMs = Date.now();
-  const featuredWindowMs = 24 * 60 * 60 * 1000;
-
-  // Merge editorial and imported articles, sorted strictly newest-first
-  // Only the single newest featured article within the last 24h stays pinned at #1
+  // Merge editorial and imported articles, sorted strictly newest-first,
+  // while keeping the most recently pinned featured article permanently at #1.
   const combinedArticles = [...editorialArticles, ...articles];
   const dedupedCombined = Array.from(
     new Map(combinedArticles.map((a) => [a.id, a])).values()
   );
 
-  let activeFeaturedId: string | null = null;
+  let activeFeatured: NewsArticle | null = null;
   for (const item of dedupedCombined) {
-    if (
-      item.isFeatured &&
-      nowMs - new Date(item.publishedAt).getTime() <= featuredWindowMs
-    ) {
-      if (
-        !activeFeaturedId ||
-        new Date(item.publishedAt).getTime() >
-          new Date(
-            dedupedCombined.find((x) => x.id === activeFeaturedId)!.publishedAt
-          ).getTime()
-      ) {
-        activeFeaturedId = item.id;
-      }
+    if (!item.isFeatured) continue;
+    if (!activeFeatured) {
+      activeFeatured = item;
+      continue;
+    }
+    const itemPinMs = new Date(item.pinnedAt ?? item.publishedAt).getTime();
+    const activePinMs = new Date(
+      activeFeatured.pinnedAt ?? activeFeatured.publishedAt
+    ).getTime();
+    if (itemPinMs > activePinMs) {
+      activeFeatured = item;
     }
   }
+  const activeFeaturedId = activeFeatured?.id ?? null;
 
-  dedupedCombined.sort((a, b) => {
+  const sortWithFeaturedFirst = (a: NewsArticle, b: NewsArticle) => {
     if (a.id === activeFeaturedId) return -1;
     if (b.id === activeFeaturedId) return 1;
     return (
       new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime()
     );
-  });
+  };
+
+  dedupedCombined.sort(sortWithFeaturedFirst);
+  const editorial = dedupedCombined.filter((a) => a.isEditorial);
 
   const viewsMap = await getArticleViewsMap(dedupedCombined.map((a) => a.id));
   for (const item of dedupedCombined) {
@@ -487,6 +487,7 @@ async function runLiveAggregation(): Promise<AggregatedNewsPayload> {
 
   const payload: AggregatedNewsPayload = {
     articles: dedupedCombined,
+    editorial,
     byCategory,
     breaking,
     sources: statuses,
@@ -538,6 +539,7 @@ export async function getArticleById(id: string): Promise<{
         publishedAt: dbRow.publishedAt,
         isBreaking: dbRow.isBreaking,
         isFeatured: dbRow.isFeatured,
+        pinnedAt: dbRow.pinnedAt ?? dbRow.updatedAt,
         isEditorial: true,
         authorName: dbRow.authorName,
       };

@@ -12,18 +12,9 @@ import { listMediaAlbums } from "@/lib/media-store";
 import { getAggregatedNews } from "@/lib/news-aggregator";
 import type { NewsArticle } from "@/lib/news-types";
 
-function pickHeroArticle(
-  articles: NewsArticle[],
-  referenceIso: string
-): NewsArticle | undefined {
-  const refMs = new Date(referenceIso).getTime();
-  const recentFeatured = articles.find(
-    (a) =>
-      a.isFeatured &&
-      refMs - new Date(a.publishedAt).getTime() <= 24 * 60 * 60 * 1000
-  );
+function pickHeroArticle(articles: NewsArticle[]): NewsArticle | undefined {
   return (
-    recentFeatured ??
+    articles.find((a) => a.isFeatured) ??
     articles.find((a) => Boolean(a.imageUrl)) ??
     articles[0]
   );
@@ -34,9 +25,9 @@ async function HomeContent() {
     getAggregatedNews(),
     listMediaAlbums(),
   ]);
-  const { byCategory, breaking, articles, fetchedAt } = payload;
+  const { byCategory, breaking, articles, editorial, fetchedAt } = payload;
 
-  const hero = pickHeroArticle(articles, fetchedAt);
+  const hero = pickHeroArticle(articles);
   const secondaryHero = articles
     .filter((a) => a.id !== hero?.id)
     .slice(0, 2);
@@ -136,6 +127,36 @@ async function HomeContent() {
 
       {/* DAILY LIVE WIDGETS: GOOGLE TRENDS + GOLD PRICES + WEATHER */}
       <DailyInsightsStrip />
+
+      {/* DEDICATED MASRITO NEWS (NON-IMPORTED EDITORIAL ARTICLES) */}
+      <section
+        aria-label="أخبار مصريتو"
+        className="rounded-3xl border border-[#D90404]/25 bg-white p-5 sm:p-7 shadow-sm"
+      >
+        <SectionHeader
+          title="أخبار مصريتو"
+          href="/masrito"
+          accent="red"
+          subtitle="الأخبار والتقارير الخاصة الصادرة مباشرة من تحرير مصريتو نيوز"
+        />
+        {editorial.length === 0 ? (
+          <div className="rounded-2xl border border-dashed border-[#E4E7EC] bg-[#F6F7F9] p-8 text-center text-sm font-bold text-[#525D6D]">
+            تظهر هنا باستمرار جميع الأخبار والتقارير الخاصة المنشورة عبر لوحة
+            تحرير مصريتو نيوز.
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {editorial.slice(0, 8).map((article) => (
+              <NewsCard
+                key={article.id}
+                article={article}
+                variant="standard"
+                referenceNowIso={fetchedAt}
+              />
+            ))}
+          </div>
+        )}
+      </section>
 
       {/* POLITICS & ECONOMY */}
       <section aria-label="السياسة والاقتصاد" className="grid grid-cols-1 gap-8 lg:grid-cols-12">

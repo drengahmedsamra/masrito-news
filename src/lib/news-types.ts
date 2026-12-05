@@ -14,6 +14,7 @@ export interface NewsArticle {
   publishedAt: string; // ISO string
   isBreaking?: boolean;
   isFeatured?: boolean;
+  pinnedAt?: string | null;
   isEditorial?: boolean;
   authorName?: string;
   views?: number;
@@ -32,6 +33,7 @@ export interface SourceStatus {
 
 export interface AggregatedNewsPayload {
   articles: NewsArticle[];
+  editorial: NewsArticle[];
   byCategory: Record<CategorySlug, NewsArticle[]>;
   breaking: NewsArticle[];
   sources: SourceStatus[];
