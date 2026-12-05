@@ -17,6 +17,7 @@ import {
   Trash2,
   UserPlus,
   Users,
+  Video,
 } from "lucide-react";
 import type { SessionUser } from "@/lib/auth";
 import { CATEGORIES, CATEGORY_MAP, type CategorySlug } from "@/lib/categories";
@@ -24,6 +25,7 @@ import type {
   EditorialArticleRecord,
   EditorialUserRecord,
 } from "@/lib/editorial-store";
+import { getYouTubeEmbedUrl } from "@/lib/youtube";
 
 interface AdminDashboardClientProps {
   currentUser: SessionUser;
@@ -86,6 +88,7 @@ export function AdminDashboardClient({
   const [summary, setSummary] = useState("");
   const [content, setContent] = useState("");
   const [imageUrl, setImageUrl] = useState("");
+  const [videoUrl, setVideoUrl] = useState("");
   const [isBreaking, setIsBreaking] = useState(false);
   const [isFeatured, setIsFeatured] = useState(false);
   const [sendPush, setSendPush] = useState(false);
@@ -112,6 +115,7 @@ export function AdminDashboardClient({
     setSummary("");
     setContent("");
     setImageUrl("");
+    setVideoUrl("");
     setIsBreaking(false);
     setIsFeatured(false);
     setSendPush(false);
@@ -149,6 +153,7 @@ export function AdminDashboardClient({
           content,
           category,
           imageUrl: imageUrl || null,
+          videoUrl: videoUrl.trim() || null,
           isBreaking,
           isFeatured,
           sendPush: !editingId && sendPush,
@@ -196,6 +201,7 @@ export function AdminDashboardClient({
     setSummary(article.summary);
     setContent(article.content);
     setImageUrl(article.imageUrl ?? "");
+    setVideoUrl(article.videoUrl ?? "");
     setIsBreaking(article.isBreaking);
     setIsFeatured(article.isFeatured);
     setStatus(article.status);
@@ -562,6 +568,54 @@ export function AdminDashboardClient({
             </div>
           )}
 
+          {/* YouTube Video URL */}
+          <div className="space-y-3">
+            <div className="flex flex-col sm:flex-row sm:items-end gap-3">
+              <div className="flex-1 space-y-1.5">
+                <label className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#111827]">
+                  <Video className="h-3.5 w-3.5 text-[#D90404]" aria-hidden="true" />
+                  <span>رابط فيديو يوتيوب (اختياري — يظهر كفيديو داخل الخبر)</span>
+                </label>
+                <input
+                  type="url"
+                  dir="ltr"
+                  value={videoUrl}
+                  onChange={(e) => setVideoUrl(e.target.value)}
+                  placeholder="https://www.youtube.com/watch?v=... أو https://youtu.be/..."
+                  className="w-full rounded-xl border border-[#E4E7EC] bg-[#F6F7F9] px-4 py-2.5 text-xs font-bold text-left focus:border-[#D90404] focus:bg-white focus:outline-none"
+                />
+              </div>
+              {videoUrl && (
+                <button
+                  type="button"
+                  onClick={() => setVideoUrl("")}
+                  className="rounded-xl border border-[#E4E7EC] px-3 py-2.5 text-xs font-bold text-[#525D6D] hover:text-[#D90404] cursor-pointer shrink-0"
+                >
+                  حذف الفيديو
+                </button>
+              )}
+            </div>
+
+            {videoUrl.trim() && (() => {
+              const previewEmbed = getYouTubeEmbedUrl(videoUrl);
+              return previewEmbed ? (
+                <div className="aspect-video max-w-md overflow-hidden rounded-2xl border border-[#E4E7EC] bg-black">
+                  <iframe
+                    src={previewEmbed}
+                    title="معاينة فيديو يوتيوب"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                    className="h-full w-full border-0"
+                  />
+                </div>
+              ) : (
+                <p className="text-xs font-bold text-[#D90404]">
+                  رابط يوتيوب غير صحيح — يرجى لصق رابط فيديو من YouTube أو youtu.be
+                </p>
+              );
+            })()}
+          </div>
+
           {/* Options Row */}
           <div className="flex flex-wrap items-center gap-5 rounded-2xl bg-[#F6F7F9] p-4 border border-[#E4E7EC]">
             <label className="inline-flex items-center gap-2 text-xs font-extrabold text-[#111827] cursor-pointer">
@@ -682,6 +736,12 @@ export function AdminDashboardClient({
                       {art.isBreaking && (
                         <span className="rounded bg-[#D90404]/15 px-2 py-0.5 text-[#D90404]">
                           عاجل
+                        </span>
+                      )}
+                      {art.videoUrl && (
+                        <span className="inline-flex items-center gap-1 rounded bg-[#D90404]/10 px-2 py-0.5 text-[#D90404]">
+                          <Video className="h-3 w-3" aria-hidden="true" />
+                          <span>فيديو</span>
                         </span>
                       )}
                       <span className="text-[#525D6D]">كتب {art.authorName}</span>

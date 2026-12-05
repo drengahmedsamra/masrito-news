@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Play } from "lucide-react";
 import { CATEGORY_MAP } from "@/lib/categories";
 import type { NewsArticle } from "@/lib/news-types";
 import { ArticleViewCount } from "./ArticleViewCount";
@@ -46,6 +47,12 @@ export function NewsCard({
               )}
               <span>{category?.name}</span>
             </Link>
+            {article.videoUrl && (
+              <span className="inline-flex items-center gap-1 rounded-md bg-black/75 px-2.5 py-1 text-xs font-black text-white backdrop-blur-sm">
+                <Play className="h-3 w-3 fill-[#D90404] text-[#D90404]" aria-hidden="true" />
+                <span>فيديو</span>
+              </span>
+            )}
           </div>
 
           <h1 className="text-xl sm:text-3xl font-black leading-snug text-white group-hover:text-[#ffd6d6] transition-colors">
@@ -141,6 +148,12 @@ export function NewsCard({
           <span className="absolute top-3 right-3 rounded-md bg-[#D90404] px-2.5 py-0.5 text-[11px] font-black text-white shadow">
             {category?.name}
           </span>
+          {article.videoUrl && (
+            <span className="absolute top-3 left-3 inline-flex items-center gap-1 rounded-md bg-black/80 px-2 py-0.5 text-[10px] font-black text-white shadow">
+              <Play className="h-2.5 w-2.5 fill-[#D90404] text-[#D90404]" aria-hidden="true" />
+              <span>فيديو</span>
+            </span>
+          )}
         </Link>
 
         <div className="flex flex-1 flex-col justify-between p-4 space-y-3">
@@ -193,6 +206,12 @@ export function NewsCard({
         >
           {category?.name}
         </span>
+        {article.videoUrl && (
+          <span className="absolute top-3 left-3 inline-flex items-center gap-1 rounded-md bg-black/80 px-2 py-0.5 text-[10px] font-black text-white shadow">
+            <Play className="h-2.5 w-2.5 fill-[#D90404] text-[#D90404]" aria-hidden="true" />
+            <span>فيديو</span>
+          </span>
+        )}
       </Link>
 
       <div className="flex flex-1 flex-col justify-between p-4 space-y-3">

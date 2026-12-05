@@ -19,6 +19,7 @@ export interface EditorialArticleRecord {
   content: string;
   category: CategorySlug;
   imageUrl: string | null;
+  videoUrl: string | null;
   isBreaking: boolean;
   isFeatured: boolean;
   status: "published" | "draft";
@@ -37,6 +38,7 @@ function mapArticleRow(r: Record<string, unknown>): EditorialArticleRecord {
     content: String(r.content),
     category: String(r.category) as CategorySlug,
     imageUrl: r.image_url ? String(r.image_url) : null,
+    videoUrl: r.video_url ? String(r.video_url) : null,
     isBreaking: Boolean(r.is_breaking),
     isFeatured: Boolean(r.is_featured),
     status: (r.status === "draft" ? "draft" : "published") as
@@ -200,7 +202,7 @@ export async function listPublishedEditorialArticles(): Promise<
     await ensureDbSchema();
     const sql = getSql();
     const rows = await sql`
-      SELECT id, title, summary, content, category, image_url, is_breaking, is_featured, status, author_id, author_name, published_at, updated_at
+      SELECT id, title, summary, content, category, image_url, video_url, is_breaking, is_featured, status, author_id, author_name, published_at, updated_at
       FROM editorial_articles
       WHERE status = 'published'
       ORDER BY is_featured DESC, published_at DESC
@@ -220,7 +222,7 @@ export async function getEditorialArticleById(
     await ensureDbSchema();
     const sql = getSql();
     const rows = await sql`
-      SELECT id, title, summary, content, category, image_url, is_breaking, is_featured, status, author_id, author_name, published_at, updated_at
+      SELECT id, title, summary, content, category, image_url, video_url, is_breaking, is_featured, status, author_id, author_name, published_at, updated_at
       FROM editorial_articles
       WHERE id = ${id}
       LIMIT 1
@@ -239,7 +241,7 @@ export async function listAdminArticles(
   const sql = getSql();
   const rows = authorIdFilter
     ? await sql`
-        SELECT a.id, a.title, a.summary, a.content, a.category, a.image_url, a.is_breaking, a.is_featured, a.status, a.author_id, a.author_name, a.published_at, a.updated_at, COALESCE(v.views, 0)::int AS views
+        SELECT a.id, a.title, a.summary, a.content, a.category, a.image_url, a.video_url, a.is_breaking, a.is_featured, a.status, a.author_id, a.author_name, a.published_at, a.updated_at, COALESCE(v.views, 0)::int AS views
         FROM editorial_articles a
         LEFT JOIN article_views v ON v.article_id = a.id
         WHERE a.author_id = ${authorIdFilter}
@@ -247,7 +249,7 @@ export async function listAdminArticles(
         LIMIT 150
       `
     : await sql`
-        SELECT a.id, a.title, a.summary, a.content, a.category, a.image_url, a.is_breaking, a.is_featured, a.status, a.author_id, a.author_name, a.published_at, a.updated_at, COALESCE(v.views, 0)::int AS views
+        SELECT a.id, a.title, a.summary, a.content, a.category, a.image_url, a.video_url, a.is_breaking, a.is_featured, a.status, a.author_id, a.author_name, a.published_at, a.updated_at, COALESCE(v.views, 0)::int AS views
         FROM editorial_articles a
         LEFT JOIN article_views v ON v.article_id = a.id
         ORDER BY a.published_at DESC
@@ -262,6 +264,7 @@ export async function createEditorialArticle(input: {
   content: string;
   category: CategorySlug;
   imageUrl: string | null;
+  videoUrl: string | null;
   isBreaking: boolean;
   isFeatured: boolean;
   status: "published" | "draft";
@@ -274,15 +277,15 @@ export async function createEditorialArticle(input: {
 
   const rows = await sql`
     INSERT INTO editorial_articles (
-      id, title, summary, content, category, image_url,
+      id, title, summary, content, category, image_url, video_url,
       is_breaking, is_featured, status, author_id, author_name
     )
     VALUES (
       ${id}, ${input.title.trim()}, ${input.summary.trim()}, ${input.content.trim()},
-      ${input.category}, ${input.imageUrl}, ${input.isBreaking}, ${input.isFeatured},
+      ${input.category}, ${input.imageUrl}, ${input.videoUrl}, ${input.isBreaking}, ${input.isFeatured},
       ${input.status}, ${input.authorId}, ${input.authorName}
     )
-    RETURNING id, title, summary, content, category, image_url, is_breaking, is_featured, status, author_id, author_name, published_at, updated_at
+    RETURNING id, title, summary, content, category, image_url, video_url, is_breaking, is_featured, status, author_id, author_name, published_at, updated_at
   `;
   return mapArticleRow(rows[0] as Record<string, unknown>);
 }
@@ -295,6 +298,7 @@ export async function updateEditorialArticle(
     content?: string;
     category?: CategorySlug;
     imageUrl?: string | null;
+    videoUrl?: string | null;
     isBreaking?: boolean;
     isFeatured?: boolean;
     status?: "published" | "draft";
@@ -312,12 +316,13 @@ export async function updateEditorialArticle(
         content = ${updates.content?.trim() ?? existing.content},
         category = ${updates.category ?? existing.category},
         image_url = ${updates.imageUrl !== undefined ? updates.imageUrl : existing.imageUrl},
+        video_url = ${updates.videoUrl !== undefined ? updates.videoUrl : existing.videoUrl},
         is_breaking = ${updates.isBreaking ?? existing.isBreaking},
         is_featured = ${updates.isFeatured ?? existing.isFeatured},
         status = ${updates.status ?? existing.status},
         updated_at = NOW()
     WHERE id = ${id}
-    RETURNING id, title, summary, content, category, image_url, is_breaking, is_featured, status, author_id, author_name, published_at, updated_at
+    RETURNING id, title, summary, content, category, image_url, video_url, is_breaking, is_featured, status, author_id, author_name, published_at, updated_at
   `;
   return mapArticleRow(rows[0] as Record<string, unknown>);
 }

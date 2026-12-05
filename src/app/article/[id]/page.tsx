@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { Clock, ArrowRight, Eye } from "lucide-react";
+import { Clock, ArrowRight, Eye, Play } from "lucide-react";
 import { ArticleViewBadgeSlot } from "@/components/ArticleViewBadgeSlot";
 import { NewsCard } from "@/components/NewsCard";
 import { NewsImage } from "@/components/NewsImage";
@@ -13,6 +13,7 @@ import { CATEGORY_MAP } from "@/lib/categories";
 import { formatCairoDateTime } from "@/lib/dates";
 import { EDITORIAL_INFO } from "@/lib/editorial-config";
 import { getArticleById } from "@/lib/news-aggregator";
+import { getYouTubeEmbedUrl } from "@/lib/youtube";
 
 type ArticlePageProps = {
   params: Promise<{ id: string }>;
@@ -61,6 +62,10 @@ async function ArticleView({
     ? { imageUrl: null, paragraphs: [] as string[] }
     : await getEnrichedArticleDetails(article.link);
   const finalImage = article.imageUrl || enriched.imageUrl;
+  const videoEmbedUrl = getYouTubeEmbedUrl(article.videoUrl);
+  const hasDistinctCover = Boolean(
+    finalImage && !finalImage.includes("img.youtube.com")
+  );
   const editorialParagraphs = article.content
     ? article.content
         .split(/\n+/)
@@ -169,20 +174,53 @@ async function ArticleView({
             <ShareButtons title={article.title} />
           </div>
 
-          <div className="relative aspect-[16/9] w-full overflow-hidden rounded-2xl bg-[#0B111A]">
-            <NewsImage
-              src={finalImage}
-              alt={article.title}
-              category={article.category}
-              priority
-              className="h-full w-full"
-            />
-          </div>
+          {videoEmbedUrl && !hasDistinctCover ? (
+            <div className="relative aspect-video w-full overflow-hidden rounded-2xl bg-black shadow-sm">
+              <iframe
+                src={videoEmbedUrl}
+                title={article.title}
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+                className="h-full w-full border-0"
+              />
+            </div>
+          ) : (
+            <div className="relative aspect-[16/9] w-full overflow-hidden rounded-2xl bg-[#0B111A]">
+              <NewsImage
+                src={finalImage}
+                alt={article.title}
+                category={article.category}
+                priority
+                className="h-full w-full"
+              />
+            </div>
+          )}
 
           <div className="space-y-4 text-base sm:text-lg leading-loose text-[#1F2937]">
             <p className="font-bold text-[#0B111A] bg-[#F6F7F9] border-r-4 border-[#D90404] p-4 rounded-xl">
               {article.summary}
             </p>
+
+            {videoEmbedUrl && hasDistinctCover && (
+              <div className="space-y-2 py-1">
+                <div className="inline-flex items-center gap-2 text-sm font-black text-[#0B111A]">
+                  <Play
+                    className="h-4 w-4 fill-[#D90404] text-[#D90404]"
+                    aria-hidden="true"
+                  />
+                  <span>فيديو الخبر</span>
+                </div>
+                <div className="relative aspect-video w-full overflow-hidden rounded-2xl border border-[#E4E7EC] bg-black shadow-sm">
+                  <iframe
+                    src={videoEmbedUrl}
+                    title={article.title}
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                    className="h-full w-full border-0"
+                  />
+                </div>
+              </div>
+            )}
 
             {bodyParagraphs.map((paragraph, i) => (
               <p key={i}>{paragraph}</p>

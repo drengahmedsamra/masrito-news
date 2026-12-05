@@ -7,6 +7,7 @@ import {
   getEditorialArticleById,
   updateEditorialArticle,
 } from "@/lib/editorial-store";
+import { normalizeYouTubeUrl } from "@/lib/youtube";
 
 type RouteCtx = { params: Promise<{ id: string }> };
 
@@ -52,6 +53,7 @@ export async function PATCH(req: NextRequest, context: RouteCtx) {
       content?: string;
       category?: string;
       imageUrl?: string | null;
+      videoUrl?: string | null;
       isBreaking?: boolean;
       isFeatured?: boolean;
       status?: "published" | "draft";
@@ -68,6 +70,10 @@ export async function PATCH(req: NextRequest, context: RouteCtx) {
       content: body.content,
       category: cat?.slug,
       imageUrl: validateImageUrl(body.imageUrl),
+      videoUrl:
+        body.videoUrl === undefined
+          ? undefined
+          : normalizeYouTubeUrl(body.videoUrl),
       isBreaking: body.isBreaking,
       isFeatured: user.role === "admin" ? body.isFeatured : existing.isFeatured,
       status: body.status,

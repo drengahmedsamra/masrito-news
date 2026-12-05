@@ -7,6 +7,7 @@ import {
   listAdminArticles,
 } from "@/lib/editorial-store";
 import { sendPushToAllSubscribers } from "@/lib/push-service";
+import { normalizeYouTubeUrl } from "@/lib/youtube";
 
 function validateImageUrl(raw: string | undefined | null): string | null {
   if (!raw || !raw.trim()) return null;
@@ -48,6 +49,7 @@ export async function POST(req: NextRequest) {
       content?: string;
       category?: string;
       imageUrl?: string | null;
+      videoUrl?: string | null;
       isBreaking?: boolean;
       isFeatured?: boolean;
       sendPush?: boolean;
@@ -82,6 +84,7 @@ export async function POST(req: NextRequest) {
     }
 
     const imageUrl = validateImageUrl(body.imageUrl);
+    const videoUrl = normalizeYouTubeUrl(body.videoUrl);
     const status = body.status === "draft" ? "draft" : "published";
 
     const created = await createEditorialArticle({
@@ -90,6 +93,7 @@ export async function POST(req: NextRequest) {
       content,
       category: cat.slug,
       imageUrl,
+      videoUrl,
       isBreaking: Boolean(body.isBreaking),
       isFeatured: user.role === "admin" ? Boolean(body.isFeatured) : false,
       status,

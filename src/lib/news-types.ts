@@ -10,6 +10,7 @@ export interface NewsArticle {
   sourceDomain: string;
   category: CategorySlug;
   imageUrl: string | null;
+  videoUrl?: string | null;
   publishedAt: string; // ISO string
   isBreaking?: boolean;
   isFeatured?: boolean;

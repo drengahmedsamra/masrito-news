@@ -15,6 +15,7 @@ import type {
 } from "./news-types";
 import { RSS_SOURCES, type RssSourceConfig } from "./rss-sources";
 import { getArticleViewsMap } from "./views-store";
+import { getYouTubeThumbnailUrl } from "./youtube";
 
 type CustomFeedItem = {
   title?: string;
@@ -392,7 +393,8 @@ async function runLiveAggregation(): Promise<AggregatedNewsPayload> {
     sourceName: "مصريتو نيوز",
     sourceDomain: "news.masrito.com",
     category: row.category,
-    imageUrl: row.imageUrl,
+    imageUrl: row.imageUrl ?? getYouTubeThumbnailUrl(row.videoUrl),
+    videoUrl: row.videoUrl,
     publishedAt: row.publishedAt,
     isBreaking: row.isBreaking || row.category === "breaking",
     isFeatured: row.isFeatured,
@@ -531,7 +533,8 @@ export async function getArticleById(id: string): Promise<{
         sourceName: "مصريتو نيوز",
         sourceDomain: "news.masrito.com",
         category: dbRow.category,
-        imageUrl: dbRow.imageUrl,
+        imageUrl: dbRow.imageUrl ?? getYouTubeThumbnailUrl(dbRow.videoUrl),
+        videoUrl: dbRow.videoUrl,
         publishedAt: dbRow.publishedAt,
         isBreaking: dbRow.isBreaking,
         isFeatured: dbRow.isFeatured,
