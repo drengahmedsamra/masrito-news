@@ -1,6 +1,12 @@
 import crypto from "node:crypto";
 import Parser from "rss-parser";
 import { cacheLife, cacheTag } from "next/cache";
+import { verifyRssArticle } from "./article-enricher";
+import {
+  getCachedNewsArticleById,
+  listRecentCachedNews,
+  upsertCachedNewsArticles,
+} from "./cached-news-store";
 import { CATEGORIES, type CategorySlug } from "./categories";
 import { parseNewsDate } from "./dates";
 import {
@@ -207,10 +213,10 @@ function classifyArticle(
   return bestSlug;
 }
 
-function createStableId(link: string, title: string): string {
+function createStableId(link: string): string {
   const hash = crypto
     .createHash("sha256")
-    .update(`${link}|${title}`)
+    .update(link.trim())
     .digest("base64url")
     .slice(0, 14);
   return hash;
@@ -280,7 +286,7 @@ async function fetchSingleFeed(source: RssSourceConfig): Promise<{
       const publishedDate = parseNewsDate(rawItem.isoDate || rawItem.pubDate);
 
       articles.push({
-        id: createStableId(rawLink, title),
+        id: createStableId(rawLink),
         title,
         summary,
         link: rawLink,
@@ -371,7 +377,96 @@ async function runLiveAggregation(): Promise<AggregatedNewsPayload> {
     }
   }
 
-  let articles = Array.from(dedupedMap.values());
+  const candidates = Array.from(dedupedMap.values()).sort(
+    (a, b) =>
+      new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime()
+  );
+
+  // Load previously verified RSS articles from Postgres so permanent URLs never 404
+  const dbCached = await listRecentCachedNews(350);
+  const dbById = new Map(dbCached.map((a) => [a.id, a]));
+  const dbByLink = new Map(dbCached.map((a) => [a.link, a]));
+
+  const alreadyVerified: NewsArticle[] = [];
+  const unverified: NewsArticle[] = [];
+
+  for (const item of candidates) {
+    const cached = dbById.get(item.id) ?? dbByLink.get(item.link);
+    if (cached && cached.imageUrl && cached.content) {
+      alreadyVerified.push({
+        ...item,
+        id: cached.id,
+        imageUrl: cached.imageUrl,
+        content: cached.content,
+      });
+    } else {
+      unverified.push(item);
+    }
+  }
+
+  // Pick balanced newest unverified candidates across categories (up to 6 per category, max 55 per run)
+  const selectedToVerify: NewsArticle[] = [];
+  const selectedIds = new Set<string>();
+  const perCategoryCap = 6;
+  const maxVerifyPerRun = 55;
+
+  for (const cat of CATEGORIES) {
+    if (cat.slug === "opinion") continue;
+    let count = 0;
+    for (const c of unverified) {
+      if (c.category !== cat.slug || selectedIds.has(c.id)) continue;
+      selectedToVerify.push(c);
+      selectedIds.add(c.id);
+      count++;
+      if (count >= perCategoryCap || selectedToVerify.length >= maxVerifyPerRun) {
+        break;
+      }
+    }
+    if (selectedToVerify.length >= maxVerifyPerRun) break;
+  }
+
+  for (const c of unverified) {
+    if (selectedToVerify.length >= maxVerifyPerRun) break;
+    if (selectedIds.has(c.id)) continue;
+    selectedToVerify.push(c);
+    selectedIds.add(c.id);
+  }
+
+  // Verify live image + readable body content in parallel batches of 12
+  const newlyVerified: NewsArticle[] = [];
+  for (let i = 0; i < selectedToVerify.length; i += 12) {
+    const batch = selectedToVerify.slice(i, i + 12);
+    const verifiedBatch = await Promise.all(
+      batch.map(async (item) => {
+        const verified = await verifyRssArticle(item.link, item.imageUrl);
+        if (!verified) return null;
+        return {
+          ...item,
+          imageUrl: verified.imageUrl,
+          content: verified.content,
+        } satisfies NewsArticle;
+      })
+    );
+    for (const v of verifiedBatch) {
+      if (v) newlyVerified.push(v);
+    }
+  }
+
+  if (newlyVerified.length > 0) {
+    await upsertCachedNewsArticles(newlyVerified);
+  }
+
+  // Merge newly verified + cached verified articles, deduplicated cleanly
+  const verifiedRssMap = new Map<string, NewsArticle>();
+  for (const item of [...newlyVerified, ...alreadyVerified, ...dbCached]) {
+    if (!item.imageUrl || !item.content) continue;
+    const titleKey = normalizeTitleKey(item.title);
+    if (!verifiedRssMap.has(titleKey)) {
+      verifiedRssMap.set(titleKey, item);
+    }
+  }
+
+  let articles = Array.from(verifiedRssMap.values()).slice(0, 350);
   let usedFallback = false;
 
   if (articles.length === 0) {
@@ -544,6 +639,10 @@ export async function getArticleById(id: string): Promise<{
         authorName: dbRow.authorName,
       };
     }
+  }
+
+  if (!article) {
+    article = await getCachedNewsArticleById(id);
   }
 
   const related = article

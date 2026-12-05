@@ -58,20 +58,21 @@ async function ArticleView({
     notFound();
   }
 
-  const enriched = article.isEditorial
-    ? { imageUrl: null, paragraphs: [] as string[] }
-    : await getEnrichedArticleDetails(article.link);
-  const finalImage = article.imageUrl || enriched.imageUrl;
-  const videoEmbedUrl = getYouTubeEmbedUrl(article.videoUrl);
-  const hasDistinctCover = Boolean(
-    finalImage && !finalImage.includes("img.youtube.com")
-  );
   const editorialParagraphs = article.content
     ? article.content
         .split(/\n+/)
         .map((p) => p.trim())
         .filter(Boolean)
     : [];
+  const enriched =
+    article.isEditorial || editorialParagraphs.length > 0
+      ? { imageUrl: null, paragraphs: [] as string[] }
+      : await getEnrichedArticleDetails(article.link);
+  const finalImage = article.imageUrl || enriched.imageUrl;
+  const videoEmbedUrl = getYouTubeEmbedUrl(article.videoUrl);
+  const hasDistinctCover = Boolean(
+    finalImage && !finalImage.includes("img.youtube.com")
+  );
   const bodyParagraphs =
     editorialParagraphs.length > 0 ? editorialParagraphs : enriched.paragraphs;
   const category = CATEGORY_MAP[article.category];

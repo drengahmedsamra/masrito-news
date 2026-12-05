@@ -134,6 +134,26 @@ export async function ensureDbSchema(): Promise<void> {
         CREATE INDEX IF NOT EXISTS idx_media_items_album_order
         ON media_items (album_id, sort_order ASC, created_at ASC)
       `;
+      await sql`
+        CREATE TABLE IF NOT EXISTS cached_news_articles (
+          id TEXT PRIMARY KEY,
+          title TEXT NOT NULL,
+          summary TEXT NOT NULL,
+          content TEXT NOT NULL DEFAULT '',
+          link TEXT NOT NULL,
+          source_name TEXT NOT NULL,
+          source_domain TEXT NOT NULL,
+          category TEXT NOT NULL,
+          image_url TEXT,
+          published_at TIMESTAMPTZ NOT NULL,
+          is_breaking BOOLEAN NOT NULL DEFAULT false,
+          fetched_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )
+      `;
+      await sql`
+        CREATE INDEX IF NOT EXISTS idx_cached_news_pub
+        ON cached_news_articles (published_at DESC)
+      `;
     })().catch((err) => {
       globalForDb.__masritoSchemaReady = undefined;
       throw err;
