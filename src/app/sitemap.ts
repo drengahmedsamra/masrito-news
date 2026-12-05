@@ -1,11 +1,15 @@
 import type { MetadataRoute } from "next";
 import { CATEGORIES } from "@/lib/categories";
+import { listMediaAlbums } from "@/lib/media-store";
 import { getAggregatedNews } from "@/lib/news-aggregator";
 
 const SITE_URL = "https://news.masrito.com";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const payload = await getAggregatedNews();
+  const [payload, albums] = await Promise.all([
+    getAggregatedNews(),
+    listMediaAlbums(),
+  ]);
   const baseDate = new Date(payload.fetchedAt);
 
   const staticRoutes: MetadataRoute.Sitemap = [
@@ -27,6 +31,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "monthly",
       priority: 0.6,
     },
+    {
+      url: `${SITE_URL}/media`,
+      lastModified: baseDate,
+      changeFrequency: "daily",
+      priority: 0.85,
+    },
   ];
 
   const categoryRoutes: MetadataRoute.Sitemap = CATEGORIES.map((cat) => ({
@@ -45,5 +55,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: article.isEditorial ? 0.9 : 0.75,
     }));
 
-  return [...staticRoutes, ...categoryRoutes, ...articleRoutes];
+  const mediaRoutes: MetadataRoute.Sitemap = albums.map((album) => ({
+    url: `${SITE_URL}/media/${album.id}`,
+    lastModified: new Date(album.updatedAt),
+    changeFrequency: "weekly",
+    priority: 0.75,
+  }));
+
+  return [...staticRoutes, ...categoryRoutes, ...articleRoutes, ...mediaRoutes];
 }

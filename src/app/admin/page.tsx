@@ -10,6 +10,7 @@ import {
   listAdminArticles,
   listEditorialUsers,
 } from "@/lib/editorial-store";
+import { listAdminMediaAlbums } from "@/lib/media-store";
 import { getPushSubscriberCount } from "@/lib/push-service";
 
 export const metadata: Metadata = {
@@ -28,10 +29,11 @@ async function DashboardGate() {
     redirect("/admin/login");
   }
 
-  const [articles, users, pushCount] = await Promise.all([
+  const [articles, users, pushCount, albums] = await Promise.all([
     listAdminArticles(user.role === "admin" ? undefined : user.id),
     user.role === "admin" ? listEditorialUsers() : Promise.resolve([]),
     getPushSubscriberCount(),
+    listAdminMediaAlbums(user.role === "admin" ? undefined : user.id),
   ]);
 
   return (
@@ -40,6 +42,7 @@ async function DashboardGate() {
       initialArticles={articles}
       initialUsers={users}
       initialPushCount={pushCount}
+      initialAlbums={albums}
     />
   );
 }

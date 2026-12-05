@@ -39,12 +39,20 @@ export async function SiteHeader() {
             </Link>
           </div>
 
-          <Link
-            href="/about"
-            className="hidden sm:inline-block text-white/75 hover:text-white transition-colors font-semibold"
-          >
-            هيئة التحرير
-          </Link>
+          <div className="hidden sm:flex items-center gap-4">
+            <Link
+              href="/media"
+              className="text-white/85 hover:text-[#ff8a8a] transition-colors font-bold"
+            >
+              مكتبة الصور والفيديوهات
+            </Link>
+            <Link
+              href="/about"
+              className="text-white/75 hover:text-white transition-colors font-semibold"
+            >
+              هيئة التحرير
+            </Link>
+          </div>
         </div>
       </div>
 

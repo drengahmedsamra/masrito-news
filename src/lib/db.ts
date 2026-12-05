@@ -102,6 +102,33 @@ export async function ensureDbSchema(): Promise<void> {
           updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
         )
       `;
+      await sql`
+        CREATE TABLE IF NOT EXISTS media_albums (
+          id TEXT PRIMARY KEY,
+          title TEXT NOT NULL,
+          description TEXT NOT NULL DEFAULT '',
+          cover_image_url TEXT,
+          author_id TEXT NOT NULL,
+          author_name TEXT NOT NULL,
+          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+          updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )
+      `;
+      await sql`
+        CREATE TABLE IF NOT EXISTS media_items (
+          id TEXT PRIMARY KEY,
+          album_id TEXT NOT NULL REFERENCES media_albums(id) ON DELETE CASCADE,
+          type TEXT NOT NULL CHECK (type IN ('image', 'video')),
+          url TEXT NOT NULL,
+          caption TEXT NOT NULL DEFAULT '',
+          sort_order INTEGER NOT NULL DEFAULT 0,
+          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )
+      `;
+      await sql`
+        CREATE INDEX IF NOT EXISTS idx_media_items_album_order
+        ON media_items (album_id, sort_order ASC, created_at ASC)
+      `;
     })().catch((err) => {
       globalForDb.__masritoSchemaReady = undefined;
       throw err;

@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X, Flame } from "lucide-react";
+import { Menu, X, Flame, Images } from "lucide-react";
 import { CATEGORIES } from "@/lib/categories";
 import { EDITORIAL_INFO } from "@/lib/editorial-config";
 
@@ -94,6 +94,19 @@ export function NavBarClient() {
             </Link>
           );
         })}
+
+        <Link
+          href="/media"
+          aria-current={pathname.startsWith("/media") ? "page" : undefined}
+          className={`shrink-0 inline-flex items-center gap-1 px-2 py-2 text-xs xl:text-sm font-bold border-b-2 transition-colors ${
+            pathname.startsWith("/media")
+              ? "border-[#D90404] text-[#D90404]"
+              : "border-transparent text-[#111827] hover:text-[#D90404]"
+          }`}
+        >
+          <Images className="h-3.5 w-3.5 text-[#D90404]" aria-hidden="true" />
+          <span>صور وفيديو</span>
+        </Link>
       </nav>
 
       {/* Mobile / Tablet compact menu trigger in same row */}
@@ -172,6 +185,21 @@ export function NavBarClient() {
                     </li>
                   );
                 })}
+                <li>
+                  <Link
+                    href="/media"
+                    onClick={closeDrawer}
+                    aria-current={pathname.startsWith("/media") ? "page" : undefined}
+                    className={`flex items-center justify-between rounded-xl px-4 py-2.5 text-sm font-bold ${
+                      pathname.startsWith("/media")
+                        ? "bg-[#D90404] text-white"
+                        : "text-white/90 hover:bg-white/10"
+                    }`}
+                  >
+                    <span>مكتبة الصور والفيديوهات</span>
+                    <Images className="h-4 w-4 text-[#ff8a8a]" aria-hidden="true" />
+                  </Link>
+                </li>
               </ul>
 
               <div className="mt-5 border-t border-white/10 pt-4 space-y-2">

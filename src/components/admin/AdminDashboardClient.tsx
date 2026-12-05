@@ -10,6 +10,7 @@ import {
   Eye,
   FileText,
   ImagePlus,
+  Images,
   LogOut,
   PlusCircle,
   Send,
@@ -25,16 +26,19 @@ import type {
   EditorialArticleRecord,
   EditorialUserRecord,
 } from "@/lib/editorial-store";
+import type { MediaAlbumRecord } from "@/lib/media-store";
 import { getYouTubeEmbedUrl } from "@/lib/youtube";
+import { AdminMediaManager } from "./AdminMediaManager";
 
 interface AdminDashboardClientProps {
   currentUser: SessionUser;
   initialArticles: EditorialArticleRecord[];
   initialUsers: EditorialUserRecord[];
   initialPushCount: number;
+  initialAlbums: MediaAlbumRecord[];
 }
 
-type TabKey = "compose" | "articles" | "push" | "users";
+type TabKey = "compose" | "articles" | "media" | "push" | "users";
 
 async function compressImageToDataUrl(file: File): Promise<string> {
   const readerUrl = await new Promise<string>((resolve, reject) => {
@@ -67,6 +71,7 @@ export function AdminDashboardClient({
   initialArticles,
   initialUsers,
   initialPushCount,
+  initialAlbums,
 }: AdminDashboardClientProps) {
   const router = useRouter();
   const isAdmin = currentUser.role === "admin";
@@ -74,6 +79,7 @@ export function AdminDashboardClient({
   const [tab, setTab] = useState<TabKey>("compose");
   const [articles, setArticles] =
     useState<EditorialArticleRecord[]>(initialArticles);
+  const [albumsCount, setAlbumsCount] = useState<number>(initialAlbums.length);
   const [users, setUsers] = useState<EditorialUserRecord[]>(initialUsers);
   const [pushCount] = useState<number>(initialPushCount);
   const [feedback, setFeedback] = useState<{
@@ -393,6 +399,19 @@ export function AdminDashboardClient({
         >
           <FileText className="h-4 w-4" aria-hidden="true" />
           <span>الأخبار المنشورة ({articles.length})</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setTab("media")}
+          className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-black transition-colors cursor-pointer ${
+            tab === "media"
+              ? "bg-[#0B111A] text-white"
+              : "bg-white border border-[#E4E7EC] text-[#111827] hover:border-[#0B111A]"
+          }`}
+        >
+          <Images className="h-4 w-4 text-[#D90404]" aria-hidden="true" />
+          <span>مكتبة الصور والفيديو ({albumsCount})</span>
         </button>
 
         <button
@@ -804,6 +823,15 @@ export function AdminDashboardClient({
             </div>
           )}
         </div>
+      )}
+
+      {/* TAB: MEDIA LIBRARY */}
+      {tab === "media" && (
+        <AdminMediaManager
+          initialAlbums={initialAlbums}
+          onFeedback={setFeedback}
+          onAlbumsChange={(next) => setAlbumsCount(next.length)}
+        />
       )}
 
       {/* TAB: SEND PUSH NOTIFICATION */}

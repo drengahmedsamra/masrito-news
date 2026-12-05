@@ -97,6 +97,14 @@ export async function SiteFooter() {
               </li>
               <li>
                 <Link
+                  href="/media"
+                  className="text-white/75 hover:text-[#ff7070] transition-colors"
+                >
+                  مكتبة الصور والفيديوهات
+                </Link>
+              </li>
+              <li>
+                <Link
                   href="/search"
                   className="text-white/75 hover:text-[#ff7070] transition-colors"
                 >

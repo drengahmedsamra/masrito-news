@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { ArrowLeft, Flame, Sparkles } from "lucide-react";
+import { ArrowLeft, Camera, Flame, Images, Play, Sparkles } from "lucide-react";
 import { ArticleViewCount } from "@/components/ArticleViewCount";
 import { DailyInsightsStrip } from "@/components/DailyInsightsStrip";
 import { NewsCard } from "@/components/NewsCard";
@@ -8,6 +8,7 @@ import { RelativeTime } from "@/components/RelativeTime";
 import { SectionHeader } from "@/components/SectionHeader";
 import { CATEGORY_MAP } from "@/lib/categories";
 import { EDITORIAL_INFO } from "@/lib/editorial-config";
+import { listMediaAlbums } from "@/lib/media-store";
 import { getAggregatedNews } from "@/lib/news-aggregator";
 import type { NewsArticle } from "@/lib/news-types";
 
@@ -29,7 +30,10 @@ function pickHeroArticle(
 }
 
 async function HomeContent() {
-  const payload = await getAggregatedNews();
+  const [payload, albums] = await Promise.all([
+    getAggregatedNews(),
+    listMediaAlbums(),
+  ]);
   const { byCategory, breaking, articles, fetchedAt } = payload;
 
   const hero = pickHeroArticle(articles, fetchedAt);
@@ -344,6 +348,66 @@ async function HomeContent() {
           </div>
         </div>
       </section>
+
+      {/* PHOTO & VIDEO LIBRARY */}
+      {albums.length > 0 && (
+        <section aria-label="مكتبة الصور والفيديوهات">
+          <SectionHeader
+            title="مكتبة الصور والفيديوهات"
+            href="/media"
+            accent="red"
+            subtitle="ألبومات الصور وتقارير الفيديو الحصرية عبر مصريتو نيوز"
+          />
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {albums.slice(0, 4).map((album) => (
+              <Link
+                key={album.id}
+                href={`/media/${album.id}`}
+                className="group flex flex-col overflow-hidden rounded-2xl border border-[#E4E7EC] bg-white shadow-sm transition-all hover:-translate-y-0.5 hover:border-[#D90404]/40 hover:shadow-md"
+              >
+                <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#0B111A]">
+                  {album.coverImageUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={album.coverImageUrl}
+                      alt={album.title}
+                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                    />
+                  ) : (
+                    <div className="flex h-full w-full items-center justify-center text-white/40">
+                      <Images className="h-8 w-8" aria-hidden="true" />
+                    </div>
+                  )}
+                  <div className="absolute bottom-2.5 right-2.5 flex items-center gap-1.5">
+                    {album.imageCount > 0 && (
+                      <span className="inline-flex items-center gap-1 rounded bg-black/80 px-2 py-0.5 text-[10px] font-black text-white">
+                        <Camera className="h-3 w-3 text-[#ff7070]" aria-hidden="true" />
+                        <span>{album.imageCount}</span>
+                      </span>
+                    )}
+                    {album.videoCount > 0 && (
+                      <span className="inline-flex items-center gap-1 rounded bg-[#D90404] px-2 py-0.5 text-[10px] font-black text-white">
+                        <Play className="h-2.5 w-2.5 fill-current" aria-hidden="true" />
+                        <span>{album.videoCount}</span>
+                      </span>
+                    )}
+                  </div>
+                </div>
+                <div className="p-4 space-y-1.5">
+                  <h3 className="text-sm font-extrabold leading-snug text-[#111827] group-hover:text-[#D90404] transition-colors line-clamp-2">
+                    {album.title}
+                  </h3>
+                  {album.description && (
+                    <p className="text-xs text-[#525D6D] line-clamp-1">
+                      {album.description}
+                    </p>
+                  )}
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Editorial Banner */}
       <section className="rounded-2xl border border-[#E4E7EC] bg-white p-6 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-6 shadow-sm">
