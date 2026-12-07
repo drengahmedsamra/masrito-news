@@ -12,6 +12,8 @@ import { listMediaAlbums } from "@/lib/media-store";
 import { getAggregatedNews } from "@/lib/news-aggregator";
 import type { NewsArticle } from "@/lib/news-types";
 
+export const revalidate = 1800;
+
 function pickHeroArticle(articles: NewsArticle[]): NewsArticle | undefined {
   return (
     articles.find((a) => a.isFeatured) ??
@@ -109,7 +111,7 @@ async function HomeContent() {
                     </span>
                   </div>
                   <h3 className="text-sm font-bold leading-snug text-white/95 group-hover:text-[#ff7070] transition-colors line-clamp-2">
-                    <Link href={`/article/${item.id}`}>{item.title}</Link>
+                    <Link href={`/article/${item.id}`} prefetch={false}>{item.title}</Link>
                   </h3>
                 </article>
               ))}
@@ -387,6 +389,7 @@ async function HomeContent() {
               <Link
                 key={album.id}
                 href={`/media/${album.id}`}
+                prefetch={false}
                 className="group flex flex-col overflow-hidden rounded-2xl border border-[#E4E7EC] bg-white shadow-sm transition-all hover:-translate-y-0.5 hover:border-[#D90404]/40 hover:shadow-md"
               >
                 <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#0B111A]">

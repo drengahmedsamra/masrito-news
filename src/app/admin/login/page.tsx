@@ -8,6 +8,8 @@ import { isDatabaseConfigured } from "@/lib/db";
 import { EDITORIAL_INFO } from "@/lib/editorial-config";
 import { getUserCount } from "@/lib/editorial-store";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: `دخول لوحة التحرير | ${EDITORIAL_INFO.siteName}`,
   robots: { index: false, follow: false },

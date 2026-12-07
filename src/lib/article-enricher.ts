@@ -1,5 +1,3 @@
-import { cacheLife } from "next/cache";
-
 export interface EnrichedArticleDetails {
   imageUrl: string | null;
   paragraphs: string[];
@@ -196,9 +194,6 @@ export async function verifyRssArticle(
 export async function getEnrichedArticleDetails(
   url: string
 ): Promise<EnrichedArticleDetails> {
-  "use cache";
-  cacheLife("hours");
-
   if (!isSafeExternalUrl(url)) {
     return { imageUrl: null, paragraphs: [] };
   }

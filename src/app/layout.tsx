@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import { Cairo } from "next/font/google";
-import { Suspense } from "react";
 import { EDITORIAL_INFO } from "@/lib/editorial-config";
 import { PwaManager } from "@/components/PwaManager";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -138,13 +137,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         >
           تخطي إلى المحتوى الرئيسي
         </a>
-        <Suspense
-          fallback={
-            <div className="h-32 w-full bg-[#0B111A] border-b-4 border-[#D90404]" />
-          }
-        >
-          <SiteHeader />
-        </Suspense>
+        <SiteHeader />
         <main id="main-content" className="flex-1">
           {children}
         </main>

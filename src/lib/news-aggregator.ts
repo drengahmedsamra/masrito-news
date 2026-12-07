@@ -1,9 +1,10 @@
 import crypto from "node:crypto";
 import Parser from "rss-parser";
-import { cacheLife, cacheTag } from "next/cache";
+import { unstable_cache } from "next/cache";
 import { verifyRssArticle } from "./article-enricher";
 import {
   getCachedNewsArticleById,
+  listCachedNewsByCategory,
   listRecentCachedNews,
   upsertCachedNewsArticles,
 } from "./cached-news-store";
@@ -405,12 +406,12 @@ async function runLiveAggregation(): Promise<AggregatedNewsPayload> {
 
   for (const item of candidates) {
     const cached = dbById.get(item.id) ?? dbByLink.get(item.link);
-    if (cached && cached.imageUrl && cached.content) {
+    if (cached && cached.imageUrl) {
       alreadyVerified.push({
         ...item,
         id: cached.id,
         imageUrl: cached.imageUrl,
-        content: cached.content,
+        content: undefined,
       });
     } else {
       unverified.push(item);
@@ -469,13 +470,16 @@ async function runLiveAggregation(): Promise<AggregatedNewsPayload> {
     await upsertCachedNewsArticles(newlyVerified);
   }
 
-  // Merge newly verified + cached verified articles, deduplicated cleanly
+  // Merge newly verified + cached verified articles, deduplicated cleanly (strip full content from list payload)
   const verifiedRssMap = new Map<string, NewsArticle>();
   for (const item of [...newlyVerified, ...alreadyVerified, ...dbCached]) {
-    if (!item.imageUrl || !item.content) continue;
+    if (!item.imageUrl) continue;
     const titleKey = normalizeTitleKey(item.title);
     if (!verifiedRssMap.has(titleKey)) {
-      verifiedRssMap.set(titleKey, item);
+      verifiedRssMap.set(titleKey, {
+        ...item,
+        content: undefined,
+      });
     }
   }
 
@@ -496,7 +500,6 @@ async function runLiveAggregation(): Promise<AggregatedNewsPayload> {
     id: row.id,
     title: row.title,
     summary: row.summary,
-    content: row.content,
     link: `/article/${row.id}`,
     sourceName: "مصريتو نيوز",
     sourceDomain: "news.masrito.com",
@@ -616,26 +619,24 @@ async function runLiveAggregation(): Promise<AggregatedNewsPayload> {
   return payload;
 }
 
-export async function getAggregatedNews(): Promise<AggregatedNewsPayload> {
-  "use cache";
-  cacheLife({
-    stale: 60,
+export const getAggregatedNews = unstable_cache(
+  runLiveAggregation,
+  ["aggregated-news-v1"],
+  {
     revalidate: 1800,
-    expire: 1860,
-  });
-  cacheTag("news");
-  return runLiveAggregation();
-}
+    tags: ["news"],
+  }
+);
 
 export async function getArticleById(id: string): Promise<{
   article: NewsArticle | null;
   related: NewsArticle[];
-  payload: AggregatedNewsPayload;
+  referenceNowIso: string;
 }> {
-  const payload = await getAggregatedNews();
-  let article = payload.articles.find((a) => a.id === id) ?? null;
+  const referenceNowIso = new Date().toISOString();
+  let article: NewsArticle | null = null;
 
-  if (!article && id.startsWith("ed-")) {
+  if (id.startsWith("ed-")) {
     const dbRow = await getEditorialArticleById(id);
     if (dbRow && dbRow.status === "published") {
       article = {
@@ -662,18 +663,24 @@ export async function getArticleById(id: string): Promise<{
         authorName: dbRow.authorName,
       };
     }
-  }
-
-  if (!article) {
+  } else {
     article = await getCachedNewsArticleById(id);
   }
 
-  const related = article
-    ? payload.byCategory[article.category]
-        .filter((a) => a.id !== article.id)
-        .slice(0, 6)
-    : [];
-  return { article, related, payload };
+  if (!article) {
+    const payload = await getAggregatedNews();
+    article = payload.articles.find((a) => a.id === id) ?? null;
+    if (article) {
+      const related = payload.byCategory[article.category]
+        .filter((a) => a.id !== article!.id)
+        .slice(0, 6);
+      return { article, related, referenceNowIso: payload.fetchedAt };
+    }
+    return { article: null, related: [], referenceNowIso: payload.fetchedAt };
+  }
+
+  const related = await listCachedNewsByCategory(article.category, article.id, 6);
+  return { article, related, referenceNowIso };
 }
 
 export async function searchNews(query: string): Promise<{

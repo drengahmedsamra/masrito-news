@@ -20,16 +20,51 @@ function mapCachedRow(r: Record<string, unknown>): NewsArticle {
 }
 
 export async function listRecentCachedNews(
-  limit: number = 300
+  limit: number = 300,
+  includeContent: boolean = false
+): Promise<NewsArticle[]> {
+  if (!isDatabaseConfigured()) return [];
+  try {
+    await ensureDbSchema();
+    const sql = getSql();
+    const rows = includeContent
+      ? await sql`
+          SELECT id, title, summary, content, link, source_name, source_domain, category, image_url, published_at, is_breaking
+          FROM cached_news_articles
+          WHERE image_url IS NOT NULL
+            AND LENGTH(content) >= 120
+          ORDER BY published_at DESC
+          LIMIT ${limit}
+        `
+      : await sql`
+          SELECT id, title, summary, '' AS content, link, source_name, source_domain, category, image_url, published_at, is_breaking
+          FROM cached_news_articles
+          WHERE image_url IS NOT NULL
+            AND LENGTH(content) >= 120
+          ORDER BY published_at DESC
+          LIMIT ${limit}
+        `;
+    return rows.map((r) => mapCachedRow(r as Record<string, unknown>));
+  } catch {
+    return [];
+  }
+}
+
+export async function listCachedNewsByCategory(
+  category: CategorySlug,
+  excludeId: string,
+  limit: number = 6
 ): Promise<NewsArticle[]> {
   if (!isDatabaseConfigured()) return [];
   try {
     await ensureDbSchema();
     const sql = getSql();
     const rows = await sql`
-      SELECT id, title, summary, content, link, source_name, source_domain, category, image_url, published_at, is_breaking
+      SELECT id, title, summary, '' AS content, link, source_name, source_domain, category, image_url, published_at, is_breaking
       FROM cached_news_articles
-      WHERE image_url IS NOT NULL
+      WHERE category = ${category}
+        AND id <> ${excludeId}
+        AND image_url IS NOT NULL
         AND LENGTH(content) >= 120
       ORDER BY published_at DESC
       LIMIT ${limit}

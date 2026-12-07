@@ -8,6 +8,8 @@ import { CATEGORIES } from "@/lib/categories";
 import { EDITORIAL_INFO } from "@/lib/editorial-config";
 import { getAggregatedNews } from "@/lib/news-aggregator";
 
+export const revalidate = 1800;
+
 export const metadata: Metadata = {
   title: `أخبار مصريتو | ${EDITORIAL_INFO.siteName}`,
   description:

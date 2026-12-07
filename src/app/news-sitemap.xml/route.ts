@@ -1,5 +1,7 @@
 import { getAggregatedNews } from "@/lib/news-aggregator";
 
+export const dynamic = "force-dynamic";
+
 const SITE_URL = "https://news.masrito.com";
 
 function escapeXml(str: string): string {

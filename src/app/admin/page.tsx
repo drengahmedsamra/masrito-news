@@ -13,6 +13,8 @@ import {
 import { listAdminMediaAlbums } from "@/lib/media-store";
 import { getPushSubscriberCount } from "@/lib/push-service";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: `لوحة التحكم | ${EDITORIAL_INFO.siteName}`,
   robots: { index: false, follow: false },

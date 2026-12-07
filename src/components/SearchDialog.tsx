@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Search, X, ArrowLeft } from "lucide-react";
+import { CATEGORY_MAP, type CategorySlug } from "@/lib/categories";
 
 interface SearchPreviewItem {
   id: string;
@@ -12,23 +13,49 @@ interface SearchPreviewItem {
 }
 
 export function SearchDialog({
-  previewItems,
+  previewItems = [],
 }: {
-  previewItems: SearchPreviewItem[];
+  previewItems?: SearchPreviewItem[];
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
+  const [items, setItems] = useState<SearchPreviewItem[]>(previewItems);
+  const loadedRef = useRef(previewItems.length > 0);
   const router = useRouter();
 
-  const openModal = () => {
+  const loadSuggestions = useCallback(async () => {
+    if (loadedRef.current) return;
+    loadedRef.current = true;
+    try {
+      const res = await fetch("/api/news?limit=25");
+      if (!res.ok) return;
+      const data = (await res.json()) as {
+        articles?: Array<{ id: string; title: string; category: CategorySlug }>;
+      };
+      if (Array.isArray(data.articles)) {
+        setItems(
+          data.articles.map((a) => ({
+            id: a.id,
+            title: a.title,
+            categoryName: CATEGORY_MAP[a.category]?.name ?? "أخبار مصر",
+          }))
+        );
+      }
+    } catch {
+      // ignore transient error
+    }
+  }, []);
+
+  const openModal = useCallback(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
     if (!dialog.open) {
       dialog.showModal();
     }
+    void loadSuggestions();
     requestAnimationFrame(() => inputRef.current?.focus());
-  };
+  }, [loadSuggestions]);
 
   const closeModal = () => {
     dialogRef.current?.close();
@@ -43,7 +70,7 @@ export function SearchDialog({
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
+  }, [openModal]);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -78,14 +105,14 @@ export function SearchDialog({
   }, []);
 
   const filtered = query.trim()
-    ? previewItems
+    ? items
         .filter((item) =>
           `${item.title} ${item.categoryName}`
             .toLowerCase()
             .includes(query.trim().toLowerCase())
         )
         .slice(0, 6)
-    : previewItems.slice(0, 5);
+    : items.slice(0, 5);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -170,6 +197,7 @@ export function SearchDialog({
                   <li key={item.id}>
                     <Link
                       href={`/article/${item.id}`}
+                      prefetch={false}
                       onClick={closeModal}
                       className="group flex items-center justify-between gap-3 py-2.5 px-2 rounded-lg hover:bg-[#F6F7F9] transition-colors"
                     >

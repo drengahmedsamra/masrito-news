@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { cacheLife, cacheTag } from "next/cache";
+import { unstable_cache } from "next/cache";
 import { ensureDbSchema, getSql, isDatabaseConfigured } from "./db";
 import { getYouTubeThumbnailUrl } from "./youtube";
 
@@ -164,17 +164,17 @@ function toPublicAlbums(albums: MediaAlbumRecord[]): MediaAlbumRecord[] {
   });
 }
 
-export async function listMediaAlbums(): Promise<MediaAlbumRecord[]> {
-  "use cache";
-  cacheLife({
-    stale: 60,
-    revalidate: 1800,
-    expire: 1860,
-  });
-  cacheTag("media");
-  const raw = await fetchMediaAlbumsDirect();
-  return toPublicAlbums(raw);
-}
+export const listMediaAlbums = unstable_cache(
+  async (): Promise<MediaAlbumRecord[]> => {
+    const raw = await fetchMediaAlbumsDirect();
+    return toPublicAlbums(raw);
+  },
+  ["media-albums-v1"],
+  {
+    revalidate: 604800,
+    tags: ["media"],
+  }
+);
 
 export async function listAdminMediaAlbums(
   authorIdFilter?: string
@@ -218,13 +218,6 @@ export async function getMediaAlbumById(
 export async function getMediaAlbumCached(
   id: string
 ): Promise<MediaAlbumRecord | null> {
-  "use cache";
-  cacheLife({
-    stale: 60,
-    revalidate: 1800,
-    expire: 1860,
-  });
-  cacheTag("media");
   const album = await getMediaAlbumById(id);
   return album ? toPublicAlbums([album])[0] : null;
 }

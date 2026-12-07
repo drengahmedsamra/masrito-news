@@ -25,7 +25,7 @@ export function NewsCard({
   if (variant === "hero") {
     return (
       <article className="group relative overflow-hidden rounded-2xl bg-[#0B111A] shadow-md min-h-[320px] sm:min-h-[420px] flex flex-col justify-end">
-        <Link href={href} className="absolute inset-0">
+        <Link href={href} prefetch={false} className="absolute inset-0">
           <NewsImage
             src={article.imageUrl}
             alt={article.title}
@@ -56,7 +56,7 @@ export function NewsCard({
           </div>
 
           <h2 className="text-xl sm:text-3xl font-black leading-snug text-white group-hover:text-[#ffd6d6] transition-colors">
-            <Link href={href} className="pointer-events-auto">
+            <Link href={href} prefetch={false} className="pointer-events-auto">
               {article.title}
             </Link>
           </h2>
@@ -91,6 +91,7 @@ export function NewsCard({
       <article className="group flex items-start gap-3 py-3 border-b border-[#E4E7EC] last:border-b-0">
         <Link
           href={href}
+          prefetch={false}
           className="relative shrink-0 w-24 h-20 rounded-xl overflow-hidden bg-[#111827]"
         >
           <NewsImage
@@ -110,7 +111,7 @@ export function NewsCard({
             </Link>
           </div>
           <h3 className="text-sm font-extrabold leading-snug text-[#111827] group-hover:text-[#D90404] transition-colors line-clamp-2">
-            <Link href={href}>{article.title}</Link>
+            <Link href={href} prefetch={false}>{article.title}</Link>
           </h3>
           <div className="flex items-center gap-2.5 text-[11px] text-[#525D6D]">
             <RelativeTime
@@ -137,6 +138,7 @@ export function NewsCard({
       <article className="group flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#141C28] transition-all hover:border-[#D90404]/70">
         <Link
           href={href}
+          prefetch={false}
           className="relative aspect-[16/10] w-full overflow-hidden bg-[#0B111A]"
         >
           <NewsImage
@@ -159,7 +161,7 @@ export function NewsCard({
         <div className="flex flex-1 flex-col justify-between p-4 space-y-3">
           <div className="space-y-2">
             <h3 className="text-base font-extrabold leading-snug text-white group-hover:text-[#ff7070] transition-colors line-clamp-2">
-              <Link href={href}>{article.title}</Link>
+              <Link href={href} prefetch={false}>{article.title}</Link>
             </h3>
             <p className="text-xs leading-relaxed text-white/70 line-clamp-2">
               {article.summary}
@@ -188,6 +190,7 @@ export function NewsCard({
     <article className="group flex flex-col overflow-hidden rounded-2xl border border-[#E4E7EC] bg-white shadow-sm transition-all hover:-translate-y-0.5 hover:border-[#D90404]/40 hover:shadow-md">
       <Link
         href={href}
+        prefetch={false}
         className="relative aspect-[16/10] w-full overflow-hidden bg-[#111827]"
       >
         <NewsImage
@@ -217,7 +220,7 @@ export function NewsCard({
       <div className="flex flex-1 flex-col justify-between p-4 space-y-3">
         <div className="space-y-2">
           <h3 className="text-base font-extrabold leading-snug text-[#111827] group-hover:text-[#D90404] transition-colors line-clamp-2">
-            <Link href={href}>{article.title}</Link>
+            <Link href={href} prefetch={false}>{article.title}</Link>
           </h3>
           <p className="text-xs leading-relaxed text-[#525D6D] line-clamp-2">
             {article.summary}

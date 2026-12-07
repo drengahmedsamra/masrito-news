@@ -6,6 +6,8 @@ import { formatCairoDateTime } from "@/lib/dates";
 import { EDITORIAL_INFO } from "@/lib/editorial-config";
 import { listMediaAlbums } from "@/lib/media-store";
 
+export const revalidate = 604800;
+
 export const metadata: Metadata = {
   title: `مكتبة الصور والفيديوهات | ${EDITORIAL_INFO.siteName}`,
   description:
@@ -70,6 +72,7 @@ async function MediaLibraryView() {
             <Link
               key={album.id}
               href={`/media/${album.id}`}
+              prefetch={false}
               className="group flex flex-col overflow-hidden rounded-2xl border border-[#E4E7EC] bg-white shadow-sm transition-all hover:-translate-y-0.5 hover:border-[#D90404]/50 hover:shadow-md"
             >
               <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#0B111A]">

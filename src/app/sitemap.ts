@@ -3,6 +3,8 @@ import { CATEGORIES } from "@/lib/categories";
 import { listMediaAlbums } from "@/lib/media-store";
 import { getAggregatedNews } from "@/lib/news-aggregator";
 
+export const dynamic = "force-dynamic";
+
 const SITE_URL = "https://news.masrito.com";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {

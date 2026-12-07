@@ -1,4 +1,4 @@
-import { cacheLife, cacheTag } from "next/cache";
+import { unstable_cache } from "next/cache";
 
 export interface TrendItem {
   rank: number;
@@ -342,15 +342,7 @@ async function fetchEgyptWeather(): Promise<CityWeather[]> {
   }
 }
 
-export async function getDailyWidgetsData(): Promise<DailyWidgetsPayload> {
-  "use cache";
-  cacheLife({
-    stale: 60,
-    revalidate: 1800,
-    expire: 1860,
-  });
-  cacheTag("live-widgets");
-
+async function fetchDailyWidgetsUncached(): Promise<DailyWidgetsPayload> {
   const [trends, gold, weather] = await Promise.all([
     fetchGoogleTrendsEgypt(),
     fetchEgyptGoldPrices(),
@@ -364,3 +356,12 @@ export async function getDailyWidgetsData(): Promise<DailyWidgetsPayload> {
     fetchedAt: new Date().toISOString(),
   };
 }
+
+export const getDailyWidgetsData = unstable_cache(
+  fetchDailyWidgetsUncached,
+  ["daily-widgets-v1"],
+  {
+    revalidate: 1800,
+    tags: ["live-widgets"],
+  }
+);

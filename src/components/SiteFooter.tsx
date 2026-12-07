@@ -1,12 +1,9 @@
-import { cacheLife } from "next/cache";
 import Image from "next/image";
 import Link from "next/link";
 import { CATEGORIES } from "@/lib/categories";
 import { EDITORIAL_INFO } from "@/lib/editorial-config";
 
-export async function SiteFooter() {
-  "use cache";
-  cacheLife("days");
+export function SiteFooter() {
   return (
     <footer className="mt-16 bg-[#0B111A] text-white border-t-4 border-[#D90404]">
       <div className="mx-auto max-w-7xl px-4 py-12">

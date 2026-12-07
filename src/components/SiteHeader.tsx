@@ -1,20 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
-import { CATEGORY_MAP } from "@/lib/categories";
 import { EDITORIAL_INFO } from "@/lib/editorial-config";
-import { getAggregatedNews } from "@/lib/news-aggregator";
 import { BreakingTicker } from "./BreakingTicker";
 import { NavBarClient } from "./NavBarClient";
 import { SearchDialog } from "./SearchDialog";
 
-export async function SiteHeader() {
-  const payload = await getAggregatedNews();
-  const previewItems = payload.articles.slice(0, 40).map((a) => ({
-    id: a.id,
-    title: a.title,
-    categoryName: CATEGORY_MAP[a.category]?.name ?? "أخبار مصر",
-  }));
-
+export function SiteHeader() {
   return (
     <header className="relative bg-white shadow-sm">
       {/* Row 1: Single-line Chairman & Editor-in-Chief bar (not sticky) */}
@@ -83,13 +74,13 @@ export async function SiteHeader() {
           <NavBarClient />
 
           <div className="shrink-0">
-            <SearchDialog previewItems={previewItems} />
+            <SearchDialog />
           </div>
         </div>
       </div>
 
       {/* Breaking News Ticker */}
-      <BreakingTicker items={payload.breaking} />
+      <BreakingTicker />
     </header>
   );
 }

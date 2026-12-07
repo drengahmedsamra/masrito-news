@@ -7,6 +7,8 @@ import { CATEGORIES, getCategoryBySlug } from "@/lib/categories";
 import { EDITORIAL_INFO } from "@/lib/editorial-config";
 import { searchNews } from "@/lib/news-aggregator";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: `البحث في الأخبار | ${EDITORIAL_INFO.siteName}`,
   description: "ابحث في أحدث أخبار مصر عبر مصريتو نيوز.",

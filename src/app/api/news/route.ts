@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { getCategoryBySlug } from "@/lib/categories";
 import { getAggregatedNews } from "@/lib/news-aggregator";
 
+export const dynamic = "force-dynamic";
+
 export async function GET(request: NextRequest) {
   const categoryParam = request.nextUrl.searchParams.get("category");
   const queryParam = request.nextUrl.searchParams.get("q")?.trim().toLowerCase();

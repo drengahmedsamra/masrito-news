@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { Clock, ArrowRight, Eye, Play } from "lucide-react";
-import { ArticleViewBadgeSlot } from "@/components/ArticleViewBadgeSlot";
+import { Clock, ArrowRight, Play } from "lucide-react";
+import { ArticleViewCount } from "@/components/ArticleViewCount";
 import { NewsCard } from "@/components/NewsCard";
 import { NewsImage } from "@/components/NewsImage";
 import { SectionHeader } from "@/components/SectionHeader";
@@ -13,7 +13,10 @@ import { CATEGORY_MAP } from "@/lib/categories";
 import { formatCairoDateTime } from "@/lib/dates";
 import { EDITORIAL_INFO } from "@/lib/editorial-config";
 import { getArticleById } from "@/lib/news-aggregator";
+import { getArticleViews } from "@/lib/views-store";
 import { getYouTubeEmbedUrl } from "@/lib/youtube";
+
+export const dynamic = "force-dynamic";
 
 type ArticlePageProps = {
   params: Promise<{ id: string }>;
@@ -53,7 +56,8 @@ async function ArticleView({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const { article, related, payload } = await getArticleById(id);
+  const [{ article, related, referenceNowIso }, initialViews] =
+    await Promise.all([getArticleById(id), getArticleViews(id)]);
   if (!article) {
     notFound();
   }
@@ -161,17 +165,14 @@ async function ArticleView({
                   {formatCairoDateTime(article.publishedAt)} بتوقيت القاهرة
                 </time>
               </div>
-              <Suspense
-                fallback={
-                  <span className="inline-flex items-center gap-1.5 font-bold text-[#0B111A] tabular-nums">
-                    <Eye className="h-4 w-4 text-[#D90404]" aria-hidden="true" />
-                    <span dir="ltr">1000+</span>
-                    <span>زيارة</span>
-                  </span>
-                }
-              >
-                <ArticleViewBadgeSlot articleId={article.id} />
-              </Suspense>
+              <ArticleViewCount
+                articleId={article.id}
+                initialViews={initialViews}
+                track
+                showLabel
+                iconClassName="h-4 w-4 text-[#D90404]"
+                className="inline-flex items-center gap-1.5 font-bold text-[#0B111A]"
+              />
             </div>
             <ShareButtons title={article.title} />
           </div>
@@ -253,7 +254,7 @@ async function ArticleView({
                   key={item.id}
                   article={item}
                   variant="compact"
-                  referenceNowIso={payload.fetchedAt}
+                  referenceNowIso={referenceNowIso}
                 />
               ))}
             </div>

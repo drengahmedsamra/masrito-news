@@ -7,6 +7,8 @@ import { formatCairoDateTime } from "@/lib/dates";
 import { EDITORIAL_INFO } from "@/lib/editorial-config";
 import { getAggregatedNews } from "@/lib/news-aggregator";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: `حالة التحديثات الإخبارية | ${EDITORIAL_INFO.siteName}`,
   description: "متابعة حالة التحديث اللحظي للأقسام الإخبارية في مصريتو نيوز.",
