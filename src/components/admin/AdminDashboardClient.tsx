@@ -13,6 +13,7 @@ import {
   Images,
   LogOut,
   PlusCircle,
+  RefreshCw,
   Send,
   Shield,
   Trash2,
@@ -82,6 +83,7 @@ export function AdminDashboardClient({
   const [albumsCount, setAlbumsCount] = useState<number>(initialAlbums.length);
   const [users, setUsers] = useState<EditorialUserRecord[]>(initialUsers);
   const [pushCount] = useState<number>(initialPushCount);
+  const [refreshingNews, setRefreshingNews] = useState(false);
   const [feedback, setFeedback] = useState<{
     type: "ok" | "err";
     text: string;
@@ -344,6 +346,39 @@ export function AdminDashboardClient({
     }
   };
 
+  const handleRefreshNews = async () => {
+    if (refreshingNews) return;
+    setRefreshingNews(true);
+    setFeedback(null);
+    try {
+      const res = await fetch("/api/refresh", { method: "POST" });
+      const data = (await res.json()) as {
+        ok?: boolean;
+        totalFetched?: number;
+        activeSources?: number;
+      };
+      if (!res.ok || !data.ok) {
+        setFeedback({
+          type: "err",
+          text: "تعذر جلب الأخبار الجديدة حالياً، حاول مرة أخرى",
+        });
+        return;
+      }
+      setFeedback({
+        type: "ok",
+        text: `تم جلب أحدث الأخبار من المصادر بنجاح (${data.totalFetched ?? 0} خبر من ${data.activeSources ?? 0} مصدر نشط • التحديث التلقائي كل 4 ساعات)`,
+      });
+      router.refresh();
+    } catch {
+      setFeedback({
+        type: "err",
+        text: "حدث خطأ أثناء الاتصال بالخادم لجلب الأخبار",
+      });
+    } finally {
+      setRefreshingNews(false);
+    }
+  };
+
   const handleLogout = async () => {
     await fetch("/api/admin/logout", { method: "POST" });
     router.push("/admin/login");
@@ -370,6 +405,21 @@ export function AdminDashboardClient({
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            onClick={handleRefreshNews}
+            disabled={refreshingNews}
+            title="جلب أحدث الأخبار من المصادر يدوياً (التحديث التلقائي كل 4 ساعات)"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-white/25 bg-white/10 px-4 py-2 text-xs font-black text-white hover:bg-white hover:text-[#0B111A] transition-colors cursor-pointer disabled:opacity-60"
+          >
+            <RefreshCw
+              className={`h-3.5 w-3.5 ${refreshingNews ? "animate-spin" : ""}`}
+              aria-hidden="true"
+            />
+            <span>
+              {refreshingNews ? "جاري جلب الأخبار..." : "جلب الأخبار الجديدة"}
+            </span>
+          </button>
           <Link
             href="/"
             className="inline-flex items-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-4 py-2 text-xs font-bold text-white hover:bg-white/20"

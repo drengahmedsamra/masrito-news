@@ -361,7 +361,7 @@ export const getDailyWidgetsData = unstable_cache(
   fetchDailyWidgetsUncached,
   ["daily-widgets-v1"],
   {
-    revalidate: 1800,
+    revalidate: 14400,
     tags: ["live-widgets"],
   }
 );

@@ -623,7 +623,7 @@ export const getAggregatedNews = unstable_cache(
   runLiveAggregation,
   ["aggregated-news-v1"],
   {
-    revalidate: 1800,
+    revalidate: 14400,
     tags: ["news"],
   }
 );

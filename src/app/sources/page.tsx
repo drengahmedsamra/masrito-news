@@ -91,7 +91,7 @@ async function SourcesDashboard() {
             حالة خلاصات RSS المربوطة بالموقع
           </h2>
           <span className="text-xs font-bold text-[#525D6D]">
-            تحديث تلقائي كل 30 دقيقة
+            تحديث تلقائي كل 4 ساعات
           </span>
         </div>
 

@@ -7,7 +7,7 @@ import { SectionHeader } from "@/components/SectionHeader";
 import { CATEGORIES, getCategoryBySlug } from "@/lib/categories";
 import { getAggregatedNews } from "@/lib/news-aggregator";
 
-export const revalidate = 1800;
+export const revalidate = 14400;
 export const dynamicParams = false;
 
 type CategoryPageProps = {

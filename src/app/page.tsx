@@ -12,7 +12,7 @@ import { listMediaAlbums } from "@/lib/media-store";
 import { getAggregatedNews } from "@/lib/news-aggregator";
 import type { NewsArticle } from "@/lib/news-types";
 
-export const revalidate = 1800;
+export const revalidate = 14400;
 
 function pickHeroArticle(articles: NewsArticle[]): NewsArticle | undefined {
   return (
