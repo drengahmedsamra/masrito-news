@@ -26,15 +26,7 @@ export function SiteFooter() {
               {EDITORIAL_INFO.description}
             </p>
 
-            <div className="rounded-xl border border-white/10 bg-white/5 p-4 space-y-2 text-sm">
-              <div className="flex items-center justify-between gap-2 border-b border-white/10 pb-2">
-                <span className="text-white/60 text-xs">
-                  {EDITORIAL_INFO.chairmanTitle}
-                </span>
-                <strong className="font-extrabold text-white">
-                  {EDITORIAL_INFO.chairmanName}
-                </strong>
-              </div>
+            <div className="rounded-xl border border-white/10 bg-white/5 p-4 text-sm">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-white/60 text-xs">
                   {EDITORIAL_INFO.editorInChiefTitle}

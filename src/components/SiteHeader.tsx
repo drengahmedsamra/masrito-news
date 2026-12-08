@@ -8,19 +8,10 @@ import { SearchDialog } from "./SearchDialog";
 export function SiteHeader() {
   return (
     <header className="relative bg-white shadow-sm">
-      {/* Row 1: Single-line Chairman & Editor-in-Chief bar (not sticky) */}
+      {/* Row 1: Single-line Editor-in-Chief bar (not sticky) */}
       <div className="bg-[#0B111A] text-white border-b-2 border-[#D90404]">
         <div className="mx-auto max-w-7xl px-3 sm:px-4 h-9 flex items-center justify-center sm:justify-between gap-2 overflow-x-auto no-scrollbar text-[11px] sm:text-xs whitespace-nowrap">
           <div className="flex items-center gap-2 sm:gap-3">
-            <span className="text-white/85">
-              <span className="text-white/60">{EDITORIAL_INFO.chairmanTitle}:</span>{" "}
-              <strong className="font-extrabold text-white">
-                {EDITORIAL_INFO.chairmanName}
-              </strong>
-            </span>
-            <span className="text-[#D90404] font-black" aria-hidden="true">
-              |
-            </span>
             <Link
               href="/editor-in-chief"
               className="inline-flex items-center gap-1 rounded bg-[#D90404] px-2 py-0.5 text-white hover:bg-[#A60303] transition-colors"

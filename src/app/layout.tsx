@@ -46,7 +46,6 @@ export const metadata: Metadata = {
     "منوعات",
     "حوادث",
     "مصطفى المنشاوي",
-    "محمد البحيري",
   ],
   openGraph: {
     title: EDITORIAL_INFO.siteName,
