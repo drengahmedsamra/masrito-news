@@ -144,12 +144,20 @@ export default function EditorInChiefPage() {
 
           <div className="shrink-0 rounded-2xl border border-white/15 bg-white/5 p-5 sm:min-w-[260px] space-y-3">
             <p className="text-xs font-bold text-white/60">القيادة التحريرية للموقع</p>
-            <div>
+            <div className="border-b border-white/10 pb-3">
               <p className="text-[11px] text-white/60">
                 {EDITORIAL_INFO.editorInChiefTitle}
               </p>
               <p className="text-lg font-black text-[#ff7070]">
                 {EDITORIAL_INFO.editorInChiefName}
+              </p>
+            </div>
+            <div>
+              <p className="text-[11px] text-white/60">
+                {EDITORIAL_INFO.chairmanTitle}
+              </p>
+              <p className="text-base font-extrabold text-white">
+                {EDITORIAL_INFO.chairmanName}
               </p>
             </div>
           </div>

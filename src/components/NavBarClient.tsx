@@ -252,6 +252,10 @@ export function NavBarClient() {
 
           <div className="border-t border-white/10 bg-black/40 p-4 text-xs text-white/75 space-y-1">
             <p>
+              <span className="text-white/50">{EDITORIAL_INFO.chairmanTitle}:</span>{" "}
+              <strong className="text-white">{EDITORIAL_INFO.chairmanName}</strong>
+            </p>
+            <p>
               <span className="text-white/50">
                 {EDITORIAL_INFO.editorInChiefTitle}:
               </span>{" "}

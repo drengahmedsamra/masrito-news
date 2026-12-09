@@ -263,6 +263,10 @@ async function ArticleView({
           <div className="rounded-2xl bg-[#0B111A] p-5 text-white space-y-3 border-t-4 border-[#D90404]">
             <p className="text-xs font-bold text-white/60">هيئة تحرير مصريتو نيوز</p>
             <p className="text-sm">
+              <span className="text-white/65">{EDITORIAL_INFO.chairmanTitle}:</span>{" "}
+              <strong className="font-black">{EDITORIAL_INFO.chairmanName}</strong>
+            </p>
+            <p className="text-sm">
               <span className="text-white/65">
                 {EDITORIAL_INFO.editorInChiefTitle}:
               </span>{" "}

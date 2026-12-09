@@ -46,6 +46,7 @@ export const metadata: Metadata = {
     "منوعات",
     "حوادث",
     "مصطفى المنشاوي",
+    "الدكتور عياد رزق",
   ],
   openGraph: {
     title: EDITORIAL_INFO.siteName,

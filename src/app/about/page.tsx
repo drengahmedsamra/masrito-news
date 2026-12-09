@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { CheckCircle, Newspaper, ShieldCheck } from "lucide-react";
+import { Award, CheckCircle, Newspaper, ShieldCheck } from "lucide-react";
 import { CATEGORIES } from "@/lib/categories";
 import { EDITORIAL_INFO } from "@/lib/editorial-config";
 
 export const metadata: Metadata = {
   title: `هيئة التحرير ومن نحن | ${EDITORIAL_INFO.siteName}`,
-  description: `تعرف على بوابة ${EDITORIAL_INFO.siteName} وهيئة التحرير برئاسة ${EDITORIAL_INFO.editorInChiefName}.`,
+  description: `تعرف على بوابة ${EDITORIAL_INFO.siteName} وهيئة التحرير برئاسة ${EDITORIAL_INFO.editorInChiefName} ورئيس مجلس الإدارة ${EDITORIAL_INFO.chairmanName}.`,
 };
 
 export default function AboutPage() {
@@ -34,8 +34,18 @@ export default function AboutPage() {
           </p>
         </div>
 
-        {/* Leadership Card */}
-        <div className="pt-2 max-w-md">
+        {/* Leadership Cards */}
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 pt-2">
+          <div className="rounded-2xl border border-white/15 bg-white/5 p-5 space-y-1.5">
+            <p className="text-xs font-bold text-[#ff7070] flex items-center gap-1.5">
+              <Award className="h-4 w-4" aria-hidden="true" />
+              <span>{EDITORIAL_INFO.chairmanTitle}</span>
+            </p>
+            <h2 className="text-xl font-black text-white">
+              {EDITORIAL_INFO.chairmanName}
+            </h2>
+          </div>
+
           <Link
             href="/editor-in-chief"
             className="block rounded-2xl border border-[#D90404]/50 bg-[#D90404]/15 p-5 space-y-1.5 hover:bg-[#D90404]/25 transition-colors"
