@@ -71,7 +71,6 @@ export function AdminDashboardClient({
   const [summary, setSummary] = useState("");
   const [content, setContent] = useState("");
   const [imageUrl, setImageUrl] = useState("");
-  const [watermarkImage, setWatermarkImage] = useState(true);
   const [videoUrl, setVideoUrl] = useState("");
   const [isBreaking, setIsBreaking] = useState(false);
   const [isFeatured, setIsFeatured] = useState(false);
@@ -113,14 +112,12 @@ export function AdminDashboardClient({
       const compressed = await compressAndWatermarkImage(file, {
         maxWidth: 1200,
         quality: 0.82,
-        addLogo: watermarkImage,
+        addLogo: false,
       });
       setImageUrl(compressed);
       setFeedback({
         type: "ok",
-        text: watermarkImage
-          ? "تم تجهيز الصورة ووضع شعار مصريتو عليها بنجاح"
-          : "تم تجهيز الصورة بنجاح",
+        text: "تم تجهيز الصورة بنجاح (سيظهر عليها شعار مصريتو تلقائياً)",
       });
     } catch {
       setFeedback({ type: "err", text: "تعذر قراءة ملف الصورة" });
@@ -629,37 +626,23 @@ export function AdminDashboardClient({
           </div>
 
           {imageUrl && (
-            <div className="space-y-2">
-              <div className="relative rounded-2xl overflow-hidden border border-[#E4E7EC] max-w-sm">
+            <div className="relative rounded-2xl overflow-hidden border border-[#E4E7EC] max-w-sm">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={imageUrl}
+                alt="معاينة صورة الخبر"
+                className="w-full h-44 object-cover"
+              />
+              <span className="pointer-events-none absolute bottom-2.5 right-2.5 inline-flex items-center rounded-lg border border-[#D90404]/40 bg-white/95 px-2 py-1 shadow-md">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src={imageUrl}
-                  alt="معاينة صورة الخبر"
-                  className="w-full h-44 object-cover"
+                  src="/images/masrito-logo.jpg"
+                  alt=""
+                  className="h-4 w-auto object-contain"
                 />
-                {watermarkImage && !imageUrl.startsWith("data:image/") && (
-                  <span className="pointer-events-none absolute bottom-2.5 right-2.5 inline-flex items-center rounded-lg border border-[#D90404]/40 bg-white/95 px-2 py-1 shadow-md">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src="/images/masrito-logo.jpg"
-                      alt=""
-                      className="h-4 w-auto object-contain"
-                    />
-                  </span>
-                )}
-              </div>
+              </span>
             </div>
           )}
-
-          <label className="inline-flex items-center gap-2 text-xs font-extrabold text-[#0B111A] cursor-pointer">
-            <input
-              type="checkbox"
-              checked={watermarkImage}
-              onChange={(e) => setWatermarkImage(e.target.checked)}
-              className="h-4 w-4 accent-[#D90404]"
-            />
-            <span>إضافة شعار مصريتو نيوز تلقائياً على الصورة عند الرفع والعرض</span>
-          </label>
 
           {/* YouTube Video URL */}
           <div className="space-y-3">

@@ -19,19 +19,16 @@ export async function GET(
   }
 
   let rawImageUrl = article.imageUrl;
-  let alreadyHasWatermark = false;
-
   if (article.imageUrl?.startsWith("/api/images/article/")) {
     const dbRow = await getEditorialArticleById(article.id);
     if (dbRow?.imageUrl) {
       rawImageUrl = dbRow.imageUrl;
-      alreadyHasWatermark = true;
     }
   }
 
   const photoDataUri = await resolvePhotoDataUri(rawImageUrl);
   return renderBrandedOgResponse({
     photoDataUri,
-    showCornerLogo: !alreadyHasWatermark,
+    showCornerLogo: Boolean(photoDataUri),
   });
 }

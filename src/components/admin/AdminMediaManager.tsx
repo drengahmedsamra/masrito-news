@@ -78,7 +78,7 @@ export function AdminMediaManager({
         const compressed = await compressAndWatermarkImage(file, {
           maxWidth: 1100,
           quality: 0.78,
-          addLogo: true,
+          addLogo: false,
         });
         added.push({
           localId: `img-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,

@@ -46,10 +46,7 @@ export function NewsImage({
     );
   }
 
-  const shouldOverlayLogo =
-    showWatermark &&
-    !src.startsWith("/api/images/") &&
-    !src.startsWith("data:image/");
+  const shouldOverlayLogo = showWatermark;
 
   if (!shouldOverlayLogo) {
     return (

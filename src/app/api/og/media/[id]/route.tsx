@@ -14,6 +14,6 @@ export async function GET(
 
   return renderBrandedOgResponse({
     photoDataUri,
-    showCornerLogo: Boolean(photoDataUri && !album?.coverImageUrl?.startsWith("data:image/")),
+    showCornerLogo: Boolean(photoDataUri),
   });
 }
