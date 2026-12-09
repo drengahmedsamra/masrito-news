@@ -24,21 +24,40 @@ export async function generateMetadata({
     return { title: "الألبوم غير موجود" };
   }
 
+  const url = `https://news.masrito.com/media/${album.id}`;
+  const ogImageUrl = `https://news.masrito.com/api/og/media/${album.id}`;
+  const description =
+    album.description ||
+    `ألبوم صور وفيديوهات: ${album.title} على ${EDITORIAL_INFO.siteName}`;
+
   return {
     title: `${album.title} | مكتبة الصور والفيديوهات`,
-    description:
-      album.description ||
-      `ألبوم صور وفيديوهات: ${album.title} على ${EDITORIAL_INFO.siteName}`,
+    description,
     alternates: {
-      canonical: `https://news.masrito.com/media/${album.id}`,
+      canonical: url,
     },
     openGraph: {
       title: album.title,
-      description: album.description || EDITORIAL_INFO.description,
-      url: `https://news.masrito.com/media/${album.id}`,
-      images: album.coverImageUrl
-        ? [{ url: album.coverImageUrl, alt: album.title }]
-        : [{ url: "/images/masrito-logo.jpg", alt: EDITORIAL_INFO.siteName }],
+      description,
+      url,
+      type: "article",
+      siteName: EDITORIAL_INFO.siteName,
+      locale: "ar_EG",
+      images: [
+        {
+          url: ogImageUrl,
+          width: 1200,
+          height: 630,
+          type: "image/png",
+          alt: album.title,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: album.title,
+      description,
+      images: [ogImageUrl],
     },
   };
 }

@@ -9,6 +9,7 @@ interface NewsImageProps {
   category: CategorySlug;
   priority?: boolean;
   className?: string;
+  showWatermark?: boolean;
 }
 
 export function NewsImage({
@@ -17,6 +18,7 @@ export function NewsImage({
   category,
   priority = false,
   className = "",
+  showWatermark = false,
 }: NewsImageProps) {
   const [failed, setFailed] = useState(false);
   const categoryName = CATEGORY_MAP[category]?.name ?? "أخبار مصر";
@@ -44,16 +46,49 @@ export function NewsImage({
     );
   }
 
+  const shouldOverlayLogo =
+    showWatermark &&
+    !src.startsWith("/api/images/") &&
+    !src.startsWith("data:image/");
+
+  if (!shouldOverlayLogo) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        src={src}
+        alt={alt}
+        loading={priority ? "eager" : "lazy"}
+        fetchPriority={priority ? "high" : undefined}
+        decoding={priority ? "sync" : "async"}
+        onError={() => setFailed(true)}
+        className={`object-cover bg-[#111827] ${className}`}
+      />
+    );
+  }
+
   return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      src={src}
-      alt={alt}
-      loading={priority ? "eager" : "lazy"}
-      fetchPriority={priority ? "high" : undefined}
-      decoding={priority ? "sync" : "async"}
-      onError={() => setFailed(true)}
-      className={`object-cover bg-[#111827] ${className}`}
-    />
+    <div className={`relative overflow-hidden bg-[#111827] ${className}`}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={src}
+        alt={alt}
+        loading={priority ? "eager" : "lazy"}
+        fetchPriority={priority ? "high" : undefined}
+        decoding={priority ? "sync" : "async"}
+        onError={() => setFailed(true)}
+        className="h-full w-full object-cover"
+      />
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute bottom-2.5 right-2.5 inline-flex items-center rounded-lg border border-[#D90404]/40 bg-white/95 px-2 py-1 shadow-md"
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/masrito-logo.jpg"
+          alt=""
+          className="h-4 sm:h-5 w-auto object-contain"
+        />
+      </span>
+    </div>
   );
 }

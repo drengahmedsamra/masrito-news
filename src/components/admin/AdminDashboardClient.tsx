@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import type { SessionUser } from "@/lib/auth";
 import { CATEGORIES, CATEGORY_MAP, type CategorySlug } from "@/lib/categories";
+import { compressAndWatermarkImage } from "@/lib/client-watermark";
 import type {
   EditorialArticleRecord,
   EditorialUserRecord,
@@ -40,32 +41,6 @@ interface AdminDashboardClientProps {
 }
 
 type TabKey = "compose" | "articles" | "media" | "push" | "users";
-
-async function compressImageToDataUrl(file: File): Promise<string> {
-  const readerUrl = await new Promise<string>((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result));
-    reader.onerror = reject;
-    reader.readAsDataURL(file);
-  });
-
-  const img = await new Promise<HTMLImageElement>((resolve, reject) => {
-    const el = new Image();
-    el.onload = () => resolve(el);
-    el.onerror = reject;
-    el.src = readerUrl;
-  });
-
-  const maxWidth = 1200;
-  const scale = img.width > maxWidth ? maxWidth / img.width : 1;
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.round(img.width * scale);
-  canvas.height = Math.round(img.height * scale);
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return readerUrl;
-  ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-  return canvas.toDataURL("image/jpeg", 0.82);
-}
 
 export function AdminDashboardClient({
   currentUser,
@@ -96,6 +71,7 @@ export function AdminDashboardClient({
   const [summary, setSummary] = useState("");
   const [content, setContent] = useState("");
   const [imageUrl, setImageUrl] = useState("");
+  const [watermarkImage, setWatermarkImage] = useState(true);
   const [videoUrl, setVideoUrl] = useState("");
   const [isBreaking, setIsBreaking] = useState(false);
   const [isFeatured, setIsFeatured] = useState(false);
@@ -134,11 +110,22 @@ export function AdminDashboardClient({
     const file = e.target.files?.[0];
     if (!file) return;
     try {
-      const compressed = await compressImageToDataUrl(file);
+      const compressed = await compressAndWatermarkImage(file, {
+        maxWidth: 1200,
+        quality: 0.82,
+        addLogo: watermarkImage,
+      });
       setImageUrl(compressed);
-      setFeedback({ type: "ok", text: "تم تجهيز الصورة بنجاح" });
+      setFeedback({
+        type: "ok",
+        text: watermarkImage
+          ? "تم تجهيز الصورة ووضع شعار مصريتو عليها بنجاح"
+          : "تم تجهيز الصورة بنجاح",
+      });
     } catch {
       setFeedback({ type: "err", text: "تعذر قراءة ملف الصورة" });
+    } finally {
+      e.target.value = "";
     }
   };
 
@@ -642,15 +629,37 @@ export function AdminDashboardClient({
           </div>
 
           {imageUrl && (
-            <div className="rounded-2xl overflow-hidden border border-[#E4E7EC] max-w-sm">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={imageUrl}
-                alt="معاينة صورة الخبر"
-                className="w-full h-44 object-cover"
-              />
+            <div className="space-y-2">
+              <div className="relative rounded-2xl overflow-hidden border border-[#E4E7EC] max-w-sm">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={imageUrl}
+                  alt="معاينة صورة الخبر"
+                  className="w-full h-44 object-cover"
+                />
+                {watermarkImage && !imageUrl.startsWith("data:image/") && (
+                  <span className="pointer-events-none absolute bottom-2.5 right-2.5 inline-flex items-center rounded-lg border border-[#D90404]/40 bg-white/95 px-2 py-1 shadow-md">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src="/images/masrito-logo.jpg"
+                      alt=""
+                      className="h-4 w-auto object-contain"
+                    />
+                  </span>
+                )}
+              </div>
             </div>
           )}
+
+          <label className="inline-flex items-center gap-2 text-xs font-extrabold text-[#0B111A] cursor-pointer">
+            <input
+              type="checkbox"
+              checked={watermarkImage}
+              onChange={(e) => setWatermarkImage(e.target.checked)}
+              className="h-4 w-4 accent-[#D90404]"
+            />
+            <span>إضافة شعار مصريتو نيوز تلقائياً على الصورة عند الرفع والعرض</span>
+          </label>
 
           {/* YouTube Video URL */}
           <div className="space-y-3">

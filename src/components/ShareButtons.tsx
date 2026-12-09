@@ -16,6 +16,16 @@ export function ShareButtons({ title }: { title: string }) {
     }
   };
 
+  const handleFacebookShare = () => {
+    const shareUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(window.location.href)}`;
+    window.open(shareUrl, "_blank", "noopener,noreferrer");
+  };
+
+  const handleWhatsappShare = () => {
+    const shareUrl = `https://wa.me/?text=${encodeURIComponent(`${title} - ${window.location.href}`)}`;
+    window.open(shareUrl, "_blank", "noopener,noreferrer");
+  };
+
   const handleNativeShare = async () => {
     if (navigator.share) {
       try {
@@ -28,13 +38,24 @@ export function ShareButtons({ title }: { title: string }) {
     handleCopy();
   };
 
-  const whatsappUrl =
-    typeof window !== "undefined"
-      ? `https://wa.me/?text=${encodeURIComponent(`${title} - ${window.location.href}`)}`
-      : "#";
-
   return (
     <div className="flex flex-wrap items-center gap-2">
+      <button
+        type="button"
+        onClick={handleFacebookShare}
+        className="inline-flex items-center gap-1.5 rounded-full bg-[#1877F2] px-3.5 py-2 text-xs font-black text-white hover:bg-[#145dbf] transition-colors cursor-pointer"
+      >
+        <span>فيسبوك</span>
+      </button>
+
+      <button
+        type="button"
+        onClick={handleWhatsappShare}
+        className="inline-flex items-center gap-1.5 rounded-full bg-[#0B111A] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#D90404] transition-colors cursor-pointer"
+      >
+        <span>واتساب</span>
+      </button>
+
       <button
         type="button"
         onClick={handleCopy}
@@ -61,15 +82,6 @@ export function ShareButtons({ title }: { title: string }) {
         <Share2 className="h-3.5 w-3.5 text-[#0B111A]" aria-hidden="true" />
         <span>مشاركة</span>
       </button>
-
-      <a
-        href={whatsappUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="inline-flex items-center gap-1.5 rounded-full bg-[#0B111A] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#D90404] transition-colors"
-      >
-        <span>واتساب</span>
-      </a>
     </div>
   );
 }

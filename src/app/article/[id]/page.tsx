@@ -31,6 +31,7 @@ export async function generateMetadata({
     return { title: "الخبر غير موجود" };
   }
   const url = `https://news.masrito.com/article/${article.id}`;
+  const ogImageUrl = `https://news.masrito.com/api/og/article/${article.id}`;
   return {
     title: article.title,
     description: article.summary,
@@ -43,9 +44,21 @@ export async function generateMetadata({
       publishedTime: article.publishedAt,
       siteName: EDITORIAL_INFO.siteName,
       locale: "ar_EG",
-      images: article.imageUrl
-        ? [{ url: article.imageUrl, alt: article.title }]
-        : [{ url: "/images/masrito-logo.jpg", alt: EDITORIAL_INFO.siteName }],
+      images: [
+        {
+          url: ogImageUrl,
+          width: 1200,
+          height: 630,
+          type: "image/png",
+          alt: article.title,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: article.title,
+      description: article.summary,
+      images: [ogImageUrl],
     },
   };
 }
@@ -194,6 +207,7 @@ async function ArticleView({
                 alt={article.title}
                 category={article.category}
                 priority
+                showWatermark
                 className="h-full w-full"
               />
             </div>

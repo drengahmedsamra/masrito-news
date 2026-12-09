@@ -14,6 +14,7 @@ import {
   Trash2,
   Video,
 } from "lucide-react";
+import { compressAndWatermarkImage } from "@/lib/client-watermark";
 import type { MediaAlbumRecord, MediaItemType } from "@/lib/media-store";
 import {
   extractYouTubeVideoId,
@@ -32,32 +33,6 @@ interface AdminMediaManagerProps {
   initialAlbums: MediaAlbumRecord[];
   onFeedback: (msg: { type: "ok" | "err"; text: string } | null) => void;
   onAlbumsChange?: (albums: MediaAlbumRecord[]) => void;
-}
-
-async function compressAlbumImage(file: File): Promise<string> {
-  const readerUrl = await new Promise<string>((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result));
-    reader.onerror = reject;
-    reader.readAsDataURL(file);
-  });
-
-  const img = await new Promise<HTMLImageElement>((resolve, reject) => {
-    const el = new Image();
-    el.onload = () => resolve(el);
-    el.onerror = reject;
-    el.src = readerUrl;
-  });
-
-  const maxWidth = 1100;
-  const scale = img.width > maxWidth ? maxWidth / img.width : 1;
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.round(img.width * scale);
-  canvas.height = Math.round(img.height * scale);
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return readerUrl;
-  ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-  return canvas.toDataURL("image/jpeg", 0.78);
 }
 
 export function AdminMediaManager({
@@ -100,7 +75,11 @@ export function AdminMediaManager({
     try {
       const added: DraftMediaItem[] = [];
       for (const file of files) {
-        const compressed = await compressAlbumImage(file);
+        const compressed = await compressAndWatermarkImage(file, {
+          maxWidth: 1100,
+          quality: 0.78,
+          addLogo: true,
+        });
         added.push({
           localId: `img-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
           type: "image",

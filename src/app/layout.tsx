@@ -57,9 +57,10 @@ export const metadata: Metadata = {
     siteName: EDITORIAL_INFO.siteName,
     images: [
       {
-        url: "/images/masrito-logo.jpg",
+        url: `${SITE_URL}/api/og/default`,
         width: 1200,
-        height: 420,
+        height: 630,
+        type: "image/png",
         alt: "شعار مصريتو نيوز",
       },
     ],
@@ -68,7 +69,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: `${EDITORIAL_INFO.siteName} | بوابة إخبارية مصرية شاملة`,
     description: EDITORIAL_INFO.description,
-    images: ["/images/masrito-logo.jpg"],
+    images: [`${SITE_URL}/api/og/default`],
   },
   verification: process.env.GOOGLE_SITE_VERIFICATION
     ? { google: process.env.GOOGLE_SITE_VERIFICATION }

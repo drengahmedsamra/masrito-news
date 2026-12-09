@@ -31,6 +31,7 @@ export function NewsCard({
             alt={article.title}
             category={article.category}
             priority={priority}
+            showWatermark
             className="h-full w-full transition-transform duration-500 group-hover:scale-[1.03]"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-[#0B111A] via-[#0B111A]/65 to-transparent" />
@@ -98,6 +99,7 @@ export function NewsCard({
             src={article.imageUrl}
             alt={article.title}
             category={article.category}
+            showWatermark
             className="h-full w-full transition-transform duration-300 group-hover:scale-105"
           />
         </Link>
@@ -145,6 +147,7 @@ export function NewsCard({
             src={article.imageUrl}
             alt={article.title}
             category={article.category}
+            showWatermark
             className="h-full w-full transition-transform duration-300 group-hover:scale-105"
           />
           <span className="absolute top-3 right-3 rounded-md bg-[#D90404] px-2.5 py-0.5 text-[11px] font-black text-white shadow">
@@ -198,6 +201,7 @@ export function NewsCard({
           alt={article.title}
           category={article.category}
           priority={priority}
+          showWatermark
           className="h-full w-full transition-transform duration-300 group-hover:scale-105"
         />
         <span
