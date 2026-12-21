@@ -1,7 +1,7 @@
 import { NextRequest } from "next/server";
 import { getEditorialArticleById } from "@/lib/editorial-store";
 import { getArticleById } from "@/lib/news-aggregator";
-import { renderBrandedOgResponse, resolvePhotoDataUri } from "@/lib/og-helper";
+import { renderBrandedOgJpeg, resolvePhotoBuffer } from "@/lib/og-helper";
 
 export const dynamic = "force-dynamic";
 
@@ -12,10 +12,7 @@ export async function GET(
   const { id } = await context.params;
   const { article } = await getArticleById(id);
   if (!article) {
-    return renderBrandedOgResponse({
-      photoDataUri: null,
-      showCornerLogo: false,
-    });
+    return renderBrandedOgJpeg(null);
   }
 
   let rawImageUrl = article.imageUrl;
@@ -26,9 +23,5 @@ export async function GET(
     }
   }
 
-  const photoDataUri = await resolvePhotoDataUri(rawImageUrl);
-  return renderBrandedOgResponse({
-    photoDataUri,
-    showCornerLogo: Boolean(photoDataUri),
-  });
+  return renderBrandedOgJpeg(await resolvePhotoBuffer(rawImageUrl));
 }

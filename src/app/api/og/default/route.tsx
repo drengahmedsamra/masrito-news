@@ -1,10 +1,5 @@
-import { renderBrandedOgResponse } from "@/lib/og-helper";
-
-export const dynamic = "force-dynamic";
+import { renderBrandedOgJpeg } from "@/lib/og-helper";
 
 export async function GET() {
-  return renderBrandedOgResponse({
-    photoDataUri: null,
-    showCornerLogo: false,
-  });
+  return renderBrandedOgJpeg(null);
 }

@@ -60,7 +60,7 @@ export const metadata: Metadata = {
         url: `${SITE_URL}/api/og/default`,
         width: 1200,
         height: 630,
-        type: "image/png",
+        type: "image/jpeg",
         alt: "شعار مصريتو نيوز",
       },
     ],

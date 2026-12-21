@@ -1,6 +1,6 @@
 import { NextRequest } from "next/server";
 import { getMediaAlbumById } from "@/lib/media-store";
-import { renderBrandedOgResponse, resolvePhotoDataUri } from "@/lib/og-helper";
+import { renderBrandedOgJpeg, resolvePhotoBuffer } from "@/lib/og-helper";
 
 export const dynamic = "force-dynamic";
 
@@ -10,10 +10,5 @@ export async function GET(
 ) {
   const { id } = await context.params;
   const album = await getMediaAlbumById(id);
-  const photoDataUri = await resolvePhotoDataUri(album?.coverImageUrl);
-
-  return renderBrandedOgResponse({
-    photoDataUri,
-    showCornerLogo: Boolean(photoDataUri),
-  });
+  return renderBrandedOgJpeg(await resolvePhotoBuffer(album?.coverImageUrl));
 }
