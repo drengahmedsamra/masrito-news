@@ -1,3 +1,4 @@
+import { unstable_cache } from "next/cache";
 import {
   generateVAPIDKeys,
   sendNotification,
@@ -22,25 +23,29 @@ export async function getOrCreateVapidKeys(): Promise<{
   }
 
   if (!isDatabaseConfigured()) return null;
-  await ensureDbSchema();
   const sql = getSql();
 
-  const rows = await sql`
-    SELECT public_key, private_key
-    FROM pwa_vapid_keys
-    WHERE id = 'default'
-    LIMIT 1
-  `;
-  const existing = rows[0] as
-    | { public_key: string; private_key: string }
-    | undefined;
-  if (existing) {
-    return {
-      publicKey: existing.public_key,
-      privateKey: existing.private_key,
-    };
+  try {
+    const rows = await sql`
+      SELECT public_key, private_key
+      FROM pwa_vapid_keys
+      WHERE id = 'default'
+      LIMIT 1
+    `;
+    const existing = rows[0] as
+      | { public_key: string; private_key: string }
+      | undefined;
+    if (existing) {
+      return {
+        publicKey: existing.public_key,
+        privateKey: existing.private_key,
+      };
+    }
+  } catch {
+    await ensureDbSchema();
   }
 
+  await ensureDbSchema();
   const generated = generateVAPIDKeys();
   await sql`
     INSERT INTO pwa_vapid_keys (id, public_key, private_key)
@@ -61,6 +66,20 @@ export async function getOrCreateVapidKeys(): Promise<{
     ? { publicKey: row.public_key, privateKey: row.private_key }
     : generated;
 }
+
+export const getCachedVapidPublicKey = unstable_cache(
+  async (): Promise<string | null> => {
+    const envPublic = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY?.trim();
+    if (envPublic) return envPublic;
+    const keys = await getOrCreateVapidKeys();
+    return keys?.publicKey ?? null;
+  },
+  ["pwa-vapid-public-key-v1"],
+  {
+    revalidate: 86400,
+    tags: ["vapid"],
+  }
+);
 
 export async function savePushSubscription(input: {
   endpoint: string;

@@ -59,6 +59,9 @@ export function PwaManager() {
     window.addEventListener("beforeinstallprompt", onBeforeInstall);
 
     if ("serviceWorker" in navigator) {
+      const isHidden =
+        localStorage.getItem("masrito_pwa_banner_hidden") === "1";
+
       navigator.serviceWorker
         .register("/sw.js", { scope: "/", updateViaCache: "none" })
         .then(async (reg) => {
@@ -66,6 +69,16 @@ export function PwaManager() {
             setPushSupported(true);
             const existingSub = await reg.pushManager.getSubscription();
             setSubscribed(Boolean(existingSub));
+
+            // Skip fetching VAPID key if user already subscribed or dismissed banner
+            if (existingSub || isHidden) return;
+
+            const cachedKey = localStorage.getItem("masrito_vapid_public_key");
+            if (cachedKey) {
+              setVapidPublicKey(cachedKey);
+              return;
+            }
+
             try {
               const keyRes = await fetch("/api/push/public-key");
               const keyData = (await keyRes.json()) as {
@@ -74,6 +87,10 @@ export function PwaManager() {
               };
               if (keyData.enabled && keyData.publicKey) {
                 setVapidPublicKey(keyData.publicKey);
+                localStorage.setItem(
+                  "masrito_vapid_public_key",
+                  keyData.publicKey
+                );
               }
             } catch {
               // ignore key fetch failure

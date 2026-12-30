@@ -210,6 +210,10 @@ export async function renderBrandedOgJpeg(
       "Content-Type": "image/jpeg",
       "Content-Length": String(jpeg.byteLength),
       "Cache-Control": OG_CACHE_CONTROL,
+      "CDN-Cache-Control":
+        "public, s-maxage=604800, stale-while-revalidate=2592000",
+      "Netlify-CDN-Cache-Control":
+        "public, durable, s-maxage=604800, stale-while-revalidate=2592000",
     },
   });
 }

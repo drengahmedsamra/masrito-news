@@ -3,7 +3,7 @@ import { CATEGORIES } from "@/lib/categories";
 import { listMediaAlbums } from "@/lib/media-store";
 import { getAggregatedNews } from "@/lib/news-aggregator";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 14400;
 
 const SITE_URL = "https://news.masrito.com";
 

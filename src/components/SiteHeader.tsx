@@ -23,6 +23,7 @@ export function SiteHeader() {
             </span>
             <Link
               href="/editor-in-chief"
+              prefetch={false}
               className="inline-flex items-center gap-1 rounded bg-[#D90404] px-2 py-0.5 text-white hover:bg-[#A60303] transition-colors"
             >
               <span className="text-white/90">{EDITORIAL_INFO.editorInChiefTitle}:</span>
@@ -33,18 +34,21 @@ export function SiteHeader() {
           <div className="hidden sm:flex items-center gap-4">
             <Link
               href="/masrito"
+              prefetch={false}
               className="text-white hover:text-[#ff8a8a] transition-colors font-extrabold"
             >
               أخبار مصريتو
             </Link>
             <Link
               href="/media"
+              prefetch={false}
               className="text-white/85 hover:text-[#ff8a8a] transition-colors font-bold"
             >
               مكتبة الصور والفيديوهات
             </Link>
             <Link
               href="/about"
+              prefetch={false}
               className="text-white/75 hover:text-white transition-colors font-semibold"
             >
               هيئة التحرير
@@ -58,6 +62,7 @@ export function SiteHeader() {
         <div className="mx-auto max-w-7xl px-3 sm:px-4 h-14 flex items-center justify-between gap-2 sm:gap-4">
           <Link
             href="/"
+            prefetch={false}
             className="shrink-0 flex items-center"
             aria-label="مصريتو نيوز - الصفحة الرئيسية"
           >

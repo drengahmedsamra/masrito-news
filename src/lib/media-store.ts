@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import { cache } from "react";
 import { unstable_cache } from "next/cache";
 import { ensureDbSchema, getSql, isDatabaseConfigured } from "./db";
 import { getYouTubeThumbnailUrl } from "./youtube";
@@ -99,7 +100,6 @@ async function fetchMediaAlbumsDirect(
 ): Promise<MediaAlbumRecord[]> {
   if (!isDatabaseConfigured()) return [];
   try {
-    await ensureDbSchema();
     const sql = getSql();
 
     const albumRows = authorIdFilter
@@ -187,7 +187,6 @@ export async function getMediaAlbumById(
 ): Promise<MediaAlbumRecord | null> {
   if (!isDatabaseConfigured()) return null;
   try {
-    await ensureDbSchema();
     const sql = getSql();
     const albumRows = await sql`
       SELECT id, title, description, cover_image_url, author_id, author_name, created_at, updated_at
@@ -215,12 +214,62 @@ export async function getMediaAlbumById(
   }
 }
 
-export async function getMediaAlbumCached(
-  id: string
-): Promise<MediaAlbumRecord | null> {
-  const album = await getMediaAlbumById(id);
-  return album ? toPublicAlbums([album])[0] : null;
-}
+const getMediaAlbumByIdCachedData = unstable_cache(
+  async (id: string): Promise<MediaAlbumRecord | null> => {
+    const album = await getMediaAlbumById(id);
+    return album ? toPublicAlbums([album])[0] : null;
+  },
+  ["media-album-by-id-v1"],
+  {
+    revalidate: 604800,
+    tags: ["media"],
+  }
+);
+
+export const getCachedMediaItemUrl = unstable_cache(
+  async (id: string): Promise<string | null> => {
+    if (!isDatabaseConfigured()) return null;
+    try {
+      const sql = getSql();
+      const rows = await sql`
+        SELECT url
+        FROM media_items
+        WHERE id = ${id}
+        LIMIT 1
+      `;
+      const row = rows[0] as { url?: unknown } | undefined;
+      return row?.url ? String(row.url) : null;
+    } catch {
+      return null;
+    }
+  },
+  ["media-item-url-v1"],
+  {
+    revalidate: 604800,
+    tags: ["media"],
+  }
+);
+
+export const getCachedMediaAlbumCoverUrl = unstable_cache(
+  async (id: string): Promise<string | null> => {
+    const album = await getMediaAlbumById(id);
+    return album?.coverImageUrl ?? null;
+  },
+  ["media-album-cover-v1"],
+  {
+    revalidate: 604800,
+    tags: ["media"],
+  }
+);
+
+export const getMediaAlbumCached = cache(
+  async (id: string): Promise<MediaAlbumRecord | null> => {
+    const allAlbums = await listMediaAlbums();
+    const fromList = allAlbums.find((a) => a.id === id);
+    if (fromList) return fromList;
+    return getMediaAlbumByIdCachedData(id);
+  }
+);
 
 export async function createMediaAlbum(input: {
   title: string;

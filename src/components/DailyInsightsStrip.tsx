@@ -49,6 +49,7 @@ export async function DailyInsightsStrip() {
               <li key={item.rank}>
                 <Link
                   href={`/search?q=${encodeURIComponent(item.keyword)}`}
+                  prefetch={false}
                   className="group flex items-center justify-between gap-2.5 py-2.5 hover:bg-[#F6F7F9] px-1.5 rounded-lg transition-colors"
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
@@ -77,6 +78,7 @@ export async function DailyInsightsStrip() {
         <div className="pt-3 mt-2 border-t border-[#F0F2F5]">
           <Link
             href="/search"
+            prefetch={false}
             className="inline-flex items-center gap-1 text-xs font-extrabold text-[#D90404] hover:text-[#0B111A]"
           >
             <span>ابحث في أخبار الترند</span>
@@ -104,6 +106,7 @@ export async function DailyInsightsStrip() {
             </div>
             <Link
               href="/category/economy"
+              prefetch={false}
               className="text-[11px] font-bold text-[#ff7070] hover:underline"
             >
               أخبار الاقتصاد

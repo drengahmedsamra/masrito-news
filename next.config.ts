@@ -29,41 +29,15 @@ const nextConfig: NextConfig = {
         ],
       },
       {
-        source: "/article/:path*",
-        headers: [
-          {
-            key: "Vercel-CDN-Cache-Control",
-            value: "public, s-maxage=3600, stale-while-revalidate=86400",
-          },
-          {
-            key: "CDN-Cache-Control",
-            value: "public, s-maxage=3600, stale-while-revalidate=86400",
-          },
-        ],
-      },
-      {
-        source: "/media/:path*",
-        headers: [
-          {
-            key: "Vercel-CDN-Cache-Control",
-            value: "public, s-maxage=86400, stale-while-revalidate=604800",
-          },
-          {
-            key: "CDN-Cache-Control",
-            value: "public, s-maxage=86400, stale-while-revalidate=604800",
-          },
-        ],
-      },
-      {
         source: "/sitemap.xml",
         headers: [
           {
-            key: "Vercel-CDN-Cache-Control",
-            value: "public, s-maxage=3600, stale-while-revalidate=86400",
+            key: "Netlify-CDN-Cache-Control",
+            value: "public, durable, s-maxage=14400, stale-while-revalidate=86400",
           },
           {
             key: "CDN-Cache-Control",
-            value: "public, s-maxage=3600, stale-while-revalidate=86400",
+            value: "public, s-maxage=14400, stale-while-revalidate=86400",
           },
         ],
       },

@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 import { cookies } from "next/headers";
-import { ensureDbSchema, getSql, isDatabaseConfigured } from "./db";
+import { getSql, isDatabaseConfigured } from "./db";
 
 export type UserRole = "admin" | "editor";
 
@@ -115,7 +115,6 @@ export async function getCurrentSessionUser(): Promise<SessionUser | null> {
   const userId = verifySessionToken(token);
   if (!userId) return null;
 
-  await ensureDbSchema();
   const sql = getSql();
   const rows = await sql`
     SELECT id, name, email, role, is_active

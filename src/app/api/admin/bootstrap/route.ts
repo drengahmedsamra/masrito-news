@@ -1,3 +1,4 @@
+import { revalidateTag } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
 import { setSessionCookie } from "@/lib/auth";
 import { isDatabaseConfigured } from "@/lib/db";
@@ -50,6 +51,7 @@ export async function POST(req: NextRequest) {
     }
 
     const admin = await bootstrapFirstAdmin({ name, email, password });
+    revalidateTag("admin-users", "max");
     await setSessionCookie(admin.id);
 
     return NextResponse.json({ ok: true, user: admin }, { status: 201 });

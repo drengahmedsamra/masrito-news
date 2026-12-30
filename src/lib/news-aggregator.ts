@@ -1,17 +1,17 @@
 import crypto from "node:crypto";
+import { cache } from "react";
 import Parser from "rss-parser";
 import { unstable_cache } from "next/cache";
 import { verifyRssArticle } from "./article-enricher";
 import {
   getCachedNewsArticleById,
-  listCachedNewsByCategory,
   listRecentCachedNews,
   upsertCachedNewsArticles,
 } from "./cached-news-store";
 import { CATEGORIES, type CategorySlug } from "./categories";
 import { parseNewsDate } from "./dates";
 import {
-  getEditorialArticleById,
+  getCachedEditorialArticleById,
   listPublishedEditorialArticles,
 } from "./editorial-store";
 import { FALLBACK_NEWS } from "./fallback-news";
@@ -628,16 +628,29 @@ export const getAggregatedNews = unstable_cache(
   }
 );
 
-export async function getArticleById(id: string): Promise<{
+const getCachedRssArticleById = unstable_cache(
+  async (id: string): Promise<NewsArticle | null> =>
+    getCachedNewsArticleById(id),
+  ["cached-news-article-by-id-v1"],
+  {
+    revalidate: 86400,
+    tags: ["articles"],
+  }
+);
+
+export const getArticleById = cache(async function getArticleById(id: string): Promise<{
   article: NewsArticle | null;
   related: NewsArticle[];
   referenceNowIso: string;
 }> {
-  const referenceNowIso = new Date().toISOString();
+  const payload = await getAggregatedNews();
+  const referenceNowIso = payload.fetchedAt;
+  const cachedViews =
+    payload.articles.find((a) => a.id === id)?.views ?? 0;
   let article: NewsArticle | null = null;
 
   if (id.startsWith("ed-")) {
-    const dbRow = await getEditorialArticleById(id);
+    const dbRow = await getCachedEditorialArticleById(id);
     if (dbRow && dbRow.status === "published") {
       article = {
         id: dbRow.id,
@@ -661,27 +674,33 @@ export async function getArticleById(id: string): Promise<{
         pinnedAt: dbRow.pinnedAt ?? dbRow.updatedAt,
         isEditorial: true,
         authorName: dbRow.authorName,
+        views: cachedViews,
       };
     }
   } else {
-    article = await getCachedNewsArticleById(id);
+    const cachedRss = await getCachedRssArticleById(id);
+    if (cachedRss) {
+      article = {
+        ...cachedRss,
+        views: cachedViews,
+      };
+    }
   }
 
   if (!article) {
-    const payload = await getAggregatedNews();
     article = payload.articles.find((a) => a.id === id) ?? null;
-    if (article) {
-      const related = payload.byCategory[article.category]
-        .filter((a) => a.id !== article!.id)
-        .slice(0, 6);
-      return { article, related, referenceNowIso: payload.fetchedAt };
-    }
-    return { article: null, related: [], referenceNowIso: payload.fetchedAt };
   }
 
-  const related = await listCachedNewsByCategory(article.category, article.id, 6);
+  if (!article) {
+    return { article: null, related: [], referenceNowIso };
+  }
+
+  const related = (payload.byCategory[article.category] ?? [])
+    .filter((a) => a.id !== article!.id)
+    .slice(0, 6);
+
   return { article, related, referenceNowIso };
-}
+});
 
 export async function searchNews(query: string): Promise<{
   results: NewsArticle[];

@@ -1,4 +1,4 @@
-import { revalidateTag } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
 import { getCurrentSessionUser } from "@/lib/auth";
 import {
@@ -59,6 +59,7 @@ export async function PATCH(req: NextRequest, context: RouteCtx) {
     });
 
     revalidateTag("media", "max");
+    revalidatePath(`/media/${id}`);
     return NextResponse.json({ ok: true, album: updated });
   } catch (error) {
     return NextResponse.json(
@@ -89,5 +90,6 @@ export async function DELETE(_req: NextRequest, context: RouteCtx) {
 
   await deleteMediaAlbum(id);
   revalidateTag("media", "max");
+  revalidatePath(`/media/${id}`);
   return NextResponse.json({ ok: true });
 }

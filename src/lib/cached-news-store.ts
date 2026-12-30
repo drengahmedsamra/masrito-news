@@ -25,7 +25,6 @@ export async function listRecentCachedNews(
 ): Promise<NewsArticle[]> {
   if (!isDatabaseConfigured()) return [];
   try {
-    await ensureDbSchema();
     const sql = getSql();
     const rows = includeContent
       ? await sql`
@@ -57,7 +56,6 @@ export async function listCachedNewsByCategory(
 ): Promise<NewsArticle[]> {
   if (!isDatabaseConfigured()) return [];
   try {
-    await ensureDbSchema();
     const sql = getSql();
     const rows = await sql`
       SELECT id, title, summary, '' AS content, link, source_name, source_domain, category, image_url, published_at, is_breaking
@@ -80,7 +78,6 @@ export async function getCachedNewsArticleById(
 ): Promise<NewsArticle | null> {
   if (!isDatabaseConfigured()) return null;
   try {
-    await ensureDbSchema();
     const sql = getSql();
     const rows = await sql`
       SELECT id, title, summary, content, link, source_name, source_domain, category, image_url, published_at, is_breaking
@@ -109,34 +106,53 @@ export async function upsertCachedNewsArticles(
     );
     if (toSave.length === 0) return;
 
-    // Batch upsert in parallel chunks of 10
-    for (let i = 0; i < toSave.length; i += 10) {
-      const chunk = toSave.slice(i, i + 10);
-      await Promise.all(
-        chunk.map(
-          (a) => sql`
-            INSERT INTO cached_news_articles (
-              id, title, summary, content, link, source_name, source_domain,
-              category, image_url, published_at, is_breaking, fetched_at
-            )
-            VALUES (
-              ${a.id}, ${a.title}, ${a.summary}, ${a.content ?? ""},
-              ${a.link}, ${a.sourceName}, ${a.sourceDomain},
-              ${a.category}, ${a.imageUrl}, ${a.publishedAt},
-              ${Boolean(a.isBreaking)}, NOW()
-            )
-            ON CONFLICT (id) DO UPDATE SET
-              title = EXCLUDED.title,
-              summary = EXCLUDED.summary,
-              content = EXCLUDED.content,
-              category = EXCLUDED.category,
-              image_url = EXCLUDED.image_url,
-              is_breaking = EXCLUDED.is_breaking,
-              fetched_at = NOW()
-          `
-        )
-      );
-    }
+    // Single batched UNNEST upsert instead of dozens of parallel queries
+    // to prevent Neon compute autoscaling spikes.
+    const ids = toSave.map((a) => a.id);
+    const titles = toSave.map((a) => a.title);
+    const summaries = toSave.map((a) => a.summary);
+    const contents = toSave.map((a) => a.content ?? "");
+    const links = toSave.map((a) => a.link);
+    const sourceNames = toSave.map((a) => a.sourceName);
+    const sourceDomains = toSave.map((a) => a.sourceDomain);
+    const categories = toSave.map((a) => a.category);
+    const imageUrls = toSave.map((a) => a.imageUrl ?? "");
+    const publishedAts = toSave.map((a) => a.publishedAt);
+    const isBreakings = toSave.map((a) => Boolean(a.isBreaking));
+
+    await sql`
+      INSERT INTO cached_news_articles (
+        id, title, summary, content, link, source_name, source_domain,
+        category, image_url, published_at, is_breaking, fetched_at
+      )
+      SELECT
+        t.id, t.title, t.summary, t.content, t.link, t.source_name, t.source_domain,
+        t.category, NULLIF(t.image_url, ''), t.published_at, t.is_breaking, NOW()
+      FROM UNNEST(
+        ${ids}::text[],
+        ${titles}::text[],
+        ${summaries}::text[],
+        ${contents}::text[],
+        ${links}::text[],
+        ${sourceNames}::text[],
+        ${sourceDomains}::text[],
+        ${categories}::text[],
+        ${imageUrls}::text[],
+        ${publishedAts}::timestamptz[],
+        ${isBreakings}::boolean[]
+      ) AS t(
+        id, title, summary, content, link, source_name, source_domain,
+        category, image_url, published_at, is_breaking
+      )
+      ON CONFLICT (id) DO UPDATE SET
+        title = EXCLUDED.title,
+        summary = EXCLUDED.summary,
+        content = EXCLUDED.content,
+        category = EXCLUDED.category,
+        image_url = EXCLUDED.image_url,
+        is_breaking = EXCLUDED.is_breaking,
+        fetched_at = NOW()
+    `;
 
     // Keep last 14 days so URLs stay valid cleanly without unbounded growth
     await sql`

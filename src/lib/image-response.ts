@@ -21,14 +21,22 @@ export function buildImageResponse(rawUrl: string | null, cacheImmutable = true)
   const base64Data = match[2];
   const buffer = Buffer.from(base64Data, "base64");
 
+  const cacheControl = cacheImmutable
+    ? "public, max-age=31536000, immutable"
+    : "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800";
+
   return new NextResponse(buffer, {
     status: 200,
     headers: {
       "Content-Type": contentType,
       "Content-Length": String(buffer.byteLength),
-      "Cache-Control": cacheImmutable
+      "Cache-Control": cacheControl,
+      "CDN-Cache-Control": cacheImmutable
         ? "public, max-age=31536000, immutable"
-        : "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800",
+        : "public, s-maxage=86400, stale-while-revalidate=604800",
+      "Netlify-CDN-Cache-Control": cacheImmutable
+        ? "public, durable, max-age=31536000, immutable"
+        : "public, durable, s-maxage=86400, stale-while-revalidate=604800",
     },
   });
 }

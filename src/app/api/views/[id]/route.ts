@@ -1,13 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import {
   formatDisplayViews,
-  getArticleViews,
-  incrementArticleViews,
+  getCachedArticleViews,
+  recordArticleViewBuffered,
   sanitizeArticleId,
 } from "@/lib/views-store";
 
 const BOT_UA_RE =
-  /bot|crawler|spider|slurp|mediapartners|facebookexternalhit|whatsapp|telegrambot|twitterbot|linkedinbot|pingdom|uptime|lighthouse|headlesschrome/i;
+  /bot|crawler|spider|slurp|mediapartners|facebookexternalhit|meta-webindexer|meta-externalagent|whatsapp|telegrambot|twitterbot|linkedinbot|pingdom|uptime|lighthouse|headlesschrome|gptbot|claudebot|anthropic|ccbot|bytespider|petalbot|semrush|ahrefs|curl|wget|python|axios|go-http|node-fetch/i;
 
 export async function GET(
   _req: NextRequest,
@@ -19,7 +19,7 @@ export async function GET(
     return NextResponse.json({ error: "معرف الخبر غير صالح" }, { status: 400 });
   }
 
-  const views = await getArticleViews(safeId);
+  const views = await getCachedArticleViews(safeId);
   return NextResponse.json(
     {
       id: safeId,
@@ -27,7 +27,12 @@ export async function GET(
       displayViews: formatDisplayViews(views),
     },
     {
-      headers: { "Cache-Control": "no-store" },
+      headers: {
+        "Cache-Control": "public, max-age=300, s-maxage=3600, stale-while-revalidate=86400",
+        "CDN-Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400",
+        "Netlify-CDN-Cache-Control":
+          "public, durable, s-maxage=3600, stale-while-revalidate=86400",
+      },
     }
   );
 }
@@ -42,19 +47,29 @@ export async function POST(
     return NextResponse.json({ error: "معرف الخبر غير صالح" }, { status: 400 });
   }
 
-  const ua = req.headers.get("user-agent") ?? "";
-  const isBot = BOT_UA_RE.test(ua);
+  const ua = (req.headers.get("user-agent") ?? "").trim();
+  const isBot = !ua || BOT_UA_RE.test(ua);
 
-  const views = isBot
-    ? await getArticleViews(safeId)
-    : await incrementArticleViews(safeId);
+  // Never wake Neon for bots or crawlers
+  if (isBot) {
+    return NextResponse.json(
+      {
+        ok: true,
+        id: safeId,
+        buffered: true,
+      },
+      {
+        headers: { "Cache-Control": "no-store" },
+      }
+    );
+  }
 
+  const { flushed } = await recordArticleViewBuffered(safeId);
   return NextResponse.json(
     {
       ok: true,
       id: safeId,
-      views,
-      displayViews: formatDisplayViews(views),
+      buffered: !flushed,
     },
     {
       headers: { "Cache-Control": "no-store" },

@@ -6,7 +6,7 @@ import { AdminLoginClient } from "@/components/admin/AdminLoginClient";
 import { getCurrentSessionUser } from "@/lib/auth";
 import { isDatabaseConfigured } from "@/lib/db";
 import { EDITORIAL_INFO } from "@/lib/editorial-config";
-import { getUserCount } from "@/lib/editorial-store";
+import { getCachedUserCount } from "@/lib/editorial-store";
 
 export const dynamic = "force-dynamic";
 
@@ -27,7 +27,7 @@ async function LoginGate() {
     redirect("/admin");
   }
 
-  const userCount = await getUserCount();
+  const userCount = await getCachedUserCount();
   return (
     <AdminLoginClient dbConfigured={true} needsBootstrap={userCount === 0} />
   );

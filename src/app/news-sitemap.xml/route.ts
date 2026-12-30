@@ -1,6 +1,6 @@
 import { getAggregatedNews } from "@/lib/news-aggregator";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 14400;
 
 const SITE_URL = "https://news.masrito.com";
 
@@ -49,7 +49,10 @@ ${itemsXml}
   return new Response(xml, {
     headers: {
       "Content-Type": "application/xml; charset=utf-8",
-      "Cache-Control": "public, max-age=300, s-maxage=14400",
+      "Cache-Control": "public, max-age=300, s-maxage=14400, stale-while-revalidate=86400",
+      "CDN-Cache-Control": "public, s-maxage=14400, stale-while-revalidate=86400",
+      "Netlify-CDN-Cache-Control":
+        "public, durable, s-maxage=14400, stale-while-revalidate=86400",
     },
   });
 }

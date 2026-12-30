@@ -1,9 +1,7 @@
 import { NextRequest } from "next/server";
-import { getEditorialArticleById } from "@/lib/editorial-store";
+import { getCachedEditorialArticleById } from "@/lib/editorial-store";
 import { getArticleById } from "@/lib/news-aggregator";
 import { renderBrandedOgJpeg, resolvePhotoBuffer } from "@/lib/og-helper";
-
-export const dynamic = "force-dynamic";
 
 export async function GET(
   _req: NextRequest,
@@ -17,7 +15,7 @@ export async function GET(
 
   let rawImageUrl = article.imageUrl;
   if (article.imageUrl?.startsWith("/api/images/article/")) {
-    const dbRow = await getEditorialArticleById(article.id);
+    const dbRow = await getCachedEditorialArticleById(article.id);
     if (dbRow?.imageUrl) {
       rawImageUrl = dbRow.imageUrl;
     }

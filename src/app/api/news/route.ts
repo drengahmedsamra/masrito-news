@@ -44,6 +44,11 @@ export async function GET(request: NextRequest) {
       headers: {
         "Cache-Control":
           "public, max-age=120, s-maxage=3600, stale-while-revalidate=14400",
+        "CDN-Cache-Control":
+          "public, s-maxage=3600, stale-while-revalidate=14400",
+        "Netlify-CDN-Cache-Control":
+          "public, durable, s-maxage=3600, stale-while-revalidate=14400",
+        "Netlify-Vary": "query=category|q|limit",
       },
     }
   );

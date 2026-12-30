@@ -5,57 +5,6 @@ import { Eye } from "lucide-react";
 
 const BASE_VIEW_OFFSET = 1000;
 
-const cachedCounts = new Map<string, number>();
-const listeners = new Map<string, Set<(views: number) => void>>();
-const pendingIds = new Set<string>();
-let batchTimer: ReturnType<typeof setTimeout> | null = null;
-
-function notifyListeners(articleId: string, views: number) {
-  cachedCounts.set(articleId, views);
-  const subs = listeners.get(articleId);
-  if (subs) {
-    subs.forEach((cb) => cb(views));
-  }
-}
-
-async function flushBatch() {
-  batchTimer = null;
-  if (pendingIds.size === 0) return;
-
-  const batch = Array.from(pendingIds);
-  pendingIds.clear();
-
-  for (let i = 0; i < batch.length; i += 150) {
-    const chunk = batch.slice(i, i + 150);
-    try {
-      const res = await fetch("/api/views/batch", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ids: chunk }),
-        cache: "no-store",
-      });
-      if (!res.ok) continue;
-      const data = (await res.json()) as { counts?: Record<string, number> };
-      const counts = data.counts ?? {};
-      for (const id of chunk) {
-        const nextViews = Math.max(0, Number(counts[id] ?? 0));
-        notifyListeners(id, nextViews);
-      }
-    } catch {
-      // Ignore transient network errors; cached/initial counts remain visible
-    }
-  }
-}
-
-function scheduleBatchLookup(articleId: string) {
-  pendingIds.add(articleId);
-  if (!batchTimer) {
-    batchTimer = setTimeout(() => {
-      void flushBatch();
-    }, 35);
-  }
-}
-
 interface ArticleViewCountProps {
   articleId: string;
   initialViews?: number;
@@ -78,59 +27,37 @@ export function ArticleViewCount({
   const trackedIdRef = useRef<string | null>(null);
 
   useEffect(() => {
-    let active = true;
+    if (!track) return;
+    if (trackedIdRef.current === articleId) return;
+    trackedIdRef.current = articleId;
 
-    let subs = listeners.get(articleId);
-    if (!subs) {
-      subs = new Set();
-      listeners.set(articleId, subs);
-    }
-    const onUpdate = (next: number) => {
-      if (active) setViews(next);
-    };
-    subs.add(onUpdate);
-
-    const cached = cachedCounts.get(articleId);
-    if (typeof cached === "number" && cached !== safeInitial) {
-      queueMicrotask(() => {
-        if (active) setViews(Math.max(cached, safeInitial));
-      });
-    }
-
-    if (track) {
-      if (trackedIdRef.current !== articleId) {
-        trackedIdRef.current = articleId;
-        void (async () => {
-          try {
-            const res = await fetch(
-              `/api/views/${encodeURIComponent(articleId)}`,
-              {
-                method: "POST",
-                cache: "no-store",
-              }
-            );
-            if (!res.ok) return;
-            const data = (await res.json()) as { views?: number };
-            if (typeof data.views === "number") {
-              notifyListeners(articleId, Math.max(0, data.views));
-            }
-          } catch {
-            // Ignore transient network errors
-          }
-        })();
+    const sessionKey = `masrito_viewed_${articleId}`;
+    try {
+      if (sessionStorage.getItem(sessionKey) === "1") {
+        return;
       }
-    } else {
-      scheduleBatchLookup(articleId);
+      sessionStorage.setItem(sessionKey, "1");
+    } catch {
+      // sessionStorage may be unavailable in private browsing
     }
+
+    let active = true;
+    queueMicrotask(() => {
+      if (active) setViews((prev) => prev + 1);
+    });
+
+    void fetch(`/api/views/${encodeURIComponent(articleId)}`, {
+      method: "POST",
+      cache: "no-store",
+      keepalive: true,
+    }).catch(() => {
+      // Ignore transient network errors
+    });
 
     return () => {
       active = false;
-      subs?.delete(onUpdate);
-      if (subs && subs.size === 0) {
-        listeners.delete(articleId);
-      }
     };
-  }, [articleId, safeInitial, track]);
+  }, [articleId, track]);
 
   const displayViews = BASE_VIEW_OFFSET + views;
 

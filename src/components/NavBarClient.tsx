@@ -59,6 +59,7 @@ export function NavBarClient() {
       >
         <Link
           href="/"
+          prefetch={false}
           aria-current={isHome ? "page" : undefined}
           className={`shrink-0 px-2.5 py-2 text-xs xl:text-sm font-extrabold border-b-2 transition-colors ${
             isHome
@@ -71,6 +72,7 @@ export function NavBarClient() {
 
         <Link
           href="/masrito"
+          prefetch={false}
           aria-current={pathname === "/masrito" ? "page" : undefined}
           className={`shrink-0 px-2 py-2 text-xs xl:text-sm font-black border-b-2 transition-colors ${
             pathname === "/masrito"
@@ -90,6 +92,7 @@ export function NavBarClient() {
             <Link
               key={cat.slug}
               href={href}
+              prefetch={false}
               aria-current={active ? "page" : undefined}
               className={`shrink-0 inline-flex items-center gap-1 px-2 py-2 text-xs xl:text-sm font-bold border-b-2 transition-colors ${
                 active
@@ -109,6 +112,7 @@ export function NavBarClient() {
 
         <Link
           href="/media"
+          prefetch={false}
           aria-current={pathname.startsWith("/media") ? "page" : undefined}
           className={`shrink-0 inline-flex items-center gap-1 px-2 py-2 text-xs xl:text-sm font-bold border-b-2 transition-colors ${
             pathname.startsWith("/media")
@@ -161,6 +165,7 @@ export function NavBarClient() {
                 <li>
                   <Link
                     href="/"
+                    prefetch={false}
                     onClick={closeDrawer}
                     aria-current={isHome ? "page" : undefined}
                     className={`block rounded-xl px-4 py-2.5 text-sm font-bold ${
@@ -175,6 +180,7 @@ export function NavBarClient() {
                 <li>
                   <Link
                     href="/masrito"
+                    prefetch={false}
                     onClick={closeDrawer}
                     aria-current={pathname === "/masrito" ? "page" : undefined}
                     className={`flex items-center justify-between rounded-xl px-4 py-2.5 text-sm font-black ${
@@ -196,6 +202,7 @@ export function NavBarClient() {
                     <li key={cat.slug}>
                       <Link
                         href={href}
+                        prefetch={false}
                         onClick={closeDrawer}
                         aria-current={active ? "page" : undefined}
                         className={`flex items-center justify-between rounded-xl px-4 py-2.5 text-sm font-bold ${
@@ -217,6 +224,7 @@ export function NavBarClient() {
                 <li>
                   <Link
                     href="/media"
+                    prefetch={false}
                     onClick={closeDrawer}
                     aria-current={pathname.startsWith("/media") ? "page" : undefined}
                     className={`flex items-center justify-between rounded-xl px-4 py-2.5 text-sm font-bold ${
@@ -234,6 +242,7 @@ export function NavBarClient() {
               <div className="mt-5 border-t border-white/10 pt-4 space-y-2">
                 <Link
                   href="/editor-in-chief"
+                  prefetch={false}
                   onClick={closeDrawer}
                   className="block rounded-xl bg-[#D90404]/20 border border-[#D90404]/40 px-4 py-2.5 text-xs font-extrabold text-white hover:bg-[#D90404]"
                 >
@@ -241,6 +250,7 @@ export function NavBarClient() {
                 </Link>
                 <Link
                   href="/about"
+                  prefetch={false}
                   onClick={closeDrawer}
                   className="block rounded-xl bg-white/5 px-4 py-2.5 text-xs font-bold text-white/90 hover:bg-white/10"
                 >

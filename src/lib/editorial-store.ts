@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import { unstable_cache } from "next/cache";
 import type { CategorySlug } from "./categories";
 import { hashPassword, type UserRole } from "./auth";
 import { ensureDbSchema, getSql, isDatabaseConfigured } from "./db";
@@ -67,11 +68,25 @@ function mapUserRow(r: Record<string, unknown>): EditorialUserRecord {
 
 export async function getUserCount(): Promise<number> {
   if (!isDatabaseConfigured()) return 0;
-  await ensureDbSchema();
   const sql = getSql();
   const rows = await sql`SELECT COUNT(*)::int AS count FROM editorial_users`;
   return Number((rows[0] as { count: number })?.count ?? 0);
 }
+
+export const getCachedUserCount = unstable_cache(
+  async (): Promise<number> => {
+    try {
+      return await getUserCount();
+    } catch {
+      return 1;
+    }
+  },
+  ["editorial-user-count-v1"],
+  {
+    revalidate: 86400,
+    tags: ["admin-users"],
+  }
+);
 
 export async function bootstrapFirstAdmin(input: {
   name: string;
@@ -101,7 +116,6 @@ export async function findUserForLogin(email: string): Promise<{
   passwordHash: string;
 } | null> {
   if (!isDatabaseConfigured()) return null;
-  await ensureDbSchema();
   const sql = getSql();
   const rows = await sql`
     SELECT id, name, email, password_hash, role, is_active, created_at
@@ -201,7 +215,6 @@ export async function listPublishedEditorialArticles(): Promise<
 > {
   if (!isDatabaseConfigured()) return [];
   try {
-    await ensureDbSchema();
     const sql = getSql();
     const rows = await sql`
       SELECT id, title, summary, content, category, image_url, video_url, is_breaking, is_featured, pinned_at, status, author_id, author_name, published_at, updated_at
@@ -221,7 +234,6 @@ export async function getEditorialArticleById(
 ): Promise<EditorialArticleRecord | null> {
   if (!isDatabaseConfigured()) return null;
   try {
-    await ensureDbSchema();
     const sql = getSql();
     const rows = await sql`
       SELECT id, title, summary, content, category, image_url, video_url, is_breaking, is_featured, pinned_at, status, author_id, author_name, published_at, updated_at
@@ -235,6 +247,16 @@ export async function getEditorialArticleById(
     return null;
   }
 }
+
+export const getCachedEditorialArticleById = unstable_cache(
+  async (id: string): Promise<EditorialArticleRecord | null> =>
+    getEditorialArticleById(id),
+  ["editorial-article-by-id-v1"],
+  {
+    revalidate: 86400,
+    tags: ["news", "editorial"],
+  }
+);
 
 export async function listAdminArticles(
   authorIdFilter?: string

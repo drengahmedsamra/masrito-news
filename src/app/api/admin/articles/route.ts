@@ -102,6 +102,7 @@ export async function POST(req: NextRequest) {
     });
 
     revalidateTag("news", "max");
+    revalidateTag("editorial", "max");
 
     let pushResult: { sent: number; failed: number } | undefined;
     if (body.sendPush && status === "published") {

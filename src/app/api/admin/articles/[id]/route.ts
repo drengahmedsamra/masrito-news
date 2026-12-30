@@ -1,4 +1,4 @@
-import { revalidateTag } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
 import { getCurrentSessionUser } from "@/lib/auth";
 import { getCategoryBySlug } from "@/lib/categories";
@@ -80,6 +80,8 @@ export async function PATCH(req: NextRequest, context: RouteCtx) {
     });
 
     revalidateTag("news", "max");
+    revalidateTag("editorial", "max");
+    revalidatePath(`/article/${id}`);
     return NextResponse.json({ ok: true, article: updated });
   } catch (error) {
     return NextResponse.json(
@@ -110,5 +112,7 @@ export async function DELETE(_req: NextRequest, context: RouteCtx) {
 
   await deleteEditorialArticle(id);
   revalidateTag("news", "max");
+  revalidateTag("editorial", "max");
+  revalidatePath(`/article/${id}`);
   return NextResponse.json({ ok: true });
 }

@@ -13,10 +13,14 @@ import { CATEGORY_MAP } from "@/lib/categories";
 import { formatCairoDateTime } from "@/lib/dates";
 import { EDITORIAL_INFO } from "@/lib/editorial-config";
 import { getArticleById } from "@/lib/news-aggregator";
-import { getArticleViews } from "@/lib/views-store";
 import { getYouTubeEmbedUrl } from "@/lib/youtube";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 86400;
+export const dynamicParams = true;
+
+export function generateStaticParams() {
+  return [];
+}
 
 type ArticlePageProps = {
   params: Promise<{ id: string }>;
@@ -69,11 +73,11 @@ async function ArticleView({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const [{ article, related, referenceNowIso }, initialViews] =
-    await Promise.all([getArticleById(id), getArticleViews(id)]);
+  const { article, related, referenceNowIso } = await getArticleById(id);
   if (!article) {
     notFound();
   }
+  const initialViews = article.views ?? 0;
 
   const editorialParagraphs = article.content
     ? article.content

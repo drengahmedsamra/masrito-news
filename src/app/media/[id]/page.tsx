@@ -9,7 +9,12 @@ import { formatCairoDateTime } from "@/lib/dates";
 import { EDITORIAL_INFO } from "@/lib/editorial-config";
 import { getMediaAlbumCached } from "@/lib/media-store";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 604800;
+export const dynamicParams = true;
+
+export function generateStaticParams() {
+  return [];
+}
 
 type AlbumPageProps = {
   params: Promise<{ id: string }>;

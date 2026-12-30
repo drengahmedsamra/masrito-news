@@ -1,8 +1,25 @@
 import type { MetadataRoute } from "next";
 
-// Aggressive SEO/scraper crawlers that add load without bringing readers.
-// Every uncached request they make is billed as Vercel origin transfer.
+// Aggressive SEO, AI training, and scraper crawlers that wake serverless
+// functions and Neon compute without bringing human readers.
+// Social preview crawlers (facebookexternalhit, WhatsApp, Twitterbot) and
+// search engines (Googlebot, Bingbot) remain allowed.
 const SCRAPER_BOTS = [
+  "meta-webindexer",
+  "meta-externalagent",
+  "GPTBot",
+  "OAI-SearchBot",
+  "ChatGPT-User",
+  "ClaudeBot",
+  "Claude-Web",
+  "anthropic-ai",
+  "CCBot",
+  "Amazonbot",
+  "PerplexityBot",
+  "Applebot-Extended",
+  "cohere-ai",
+  "Diffbot",
+  "Omgilibot",
   "SemrushBot",
   "AhrefsBot",
   "MJ12bot",

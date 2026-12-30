@@ -12,6 +12,7 @@ export function SiteFooter() {
           <div className="md:col-span-5 space-y-4">
             <Link
               href="/"
+              prefetch={false}
               className="inline-block rounded-xl bg-white px-3.5 py-2 shadow-sm"
             >
               <Image
@@ -41,6 +42,7 @@ export function SiteFooter() {
                 </span>
                 <Link
                   href="/editor-in-chief"
+                  prefetch={false}
                   className="font-extrabold text-[#ff7070] hover:underline"
                 >
                   {EDITORIAL_INFO.editorInChiefName}
@@ -60,6 +62,7 @@ export function SiteFooter() {
                 <li key={cat.slug}>
                   <Link
                     href={`/category/${cat.slug}`}
+                    prefetch={false}
                     className="text-white/75 hover:text-[#ff7070] transition-colors font-medium"
                   >
                     {cat.name}
@@ -79,6 +82,7 @@ export function SiteFooter() {
               <li>
                 <Link
                   href="/masrito"
+                  prefetch={false}
                   className="text-[#ff8a8a] hover:underline font-bold"
                 >
                   أخبار مصريتو (التقارير الخاصة)
@@ -87,6 +91,7 @@ export function SiteFooter() {
               <li>
                 <Link
                   href="/editor-in-chief"
+                  prefetch={false}
                   className="text-white/75 hover:text-[#ff7070] transition-colors"
                 >
                   صفحة رئيس التحرير: {EDITORIAL_INFO.editorInChiefName}
@@ -95,6 +100,7 @@ export function SiteFooter() {
               <li>
                 <Link
                   href="/about"
+                  prefetch={false}
                   className="text-white/75 hover:text-[#ff7070] transition-colors"
                 >
                   هيئة التحرير وميثاق العمل
@@ -103,6 +109,7 @@ export function SiteFooter() {
               <li>
                 <Link
                   href="/media"
+                  prefetch={false}
                   className="text-white/75 hover:text-[#ff7070] transition-colors"
                 >
                   مكتبة الصور والفيديوهات
@@ -111,6 +118,7 @@ export function SiteFooter() {
               <li>
                 <Link
                   href="/search"
+                  prefetch={false}
                   className="text-white/75 hover:text-[#ff7070] transition-colors"
                 >
                   البحث المتقدم في الأخبار
@@ -119,6 +127,7 @@ export function SiteFooter() {
               <li>
                 <Link
                   href="/admin"
+                  prefetch={false}
                   className="text-white/75 hover:text-[#ff7070] transition-colors"
                 >
                   بوابة المحررين (لوحة التحكم)

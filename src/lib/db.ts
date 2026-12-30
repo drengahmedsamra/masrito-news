@@ -42,6 +42,34 @@ export async function ensureDbSchema(): Promise<void> {
   if (!globalForDb.__masritoSchemaReady) {
     globalForDb.__masritoSchemaReady = (async () => {
       const sql = getSql();
+      // Fast single read-only check: skip all DDL on already-initialized DBs
+      // to avoid metadata locks and Neon compute autoscaling on cold starts.
+      const check = await sql`
+        SELECT
+          to_regclass('public.editorial_users') AS u,
+          to_regclass('public.editorial_articles') AS a,
+          to_regclass('public.pwa_vapid_keys') AS v,
+          to_regclass('public.push_subscriptions') AS p,
+          to_regclass('public.article_views') AS av,
+          to_regclass('public.media_albums') AS ma,
+          to_regclass('public.media_items') AS mi,
+          to_regclass('public.cached_news_articles') AS cn
+      `;
+      const row = check[0] as Record<string, unknown> | undefined;
+      if (
+        row &&
+        row.u &&
+        row.a &&
+        row.v &&
+        row.p &&
+        row.av &&
+        row.ma &&
+        row.mi &&
+        row.cn
+      ) {
+        return;
+      }
+
       await sql`
         CREATE TABLE IF NOT EXISTS editorial_users (
           id TEXT PRIMARY KEY,
